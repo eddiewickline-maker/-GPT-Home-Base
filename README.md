@@ -21,3 +21,5 @@ The Ghost Deck theme uses the approved illustrated triptych, green CRT, amber an
 ## Phosphor edition
 
 Green terminal text, real distressed oxblood and blue-steel frame textures and a slowly pulsing LED in the triptych. The LED animation is an 18-second cycle and is disabled for reduced-motion preferences. The app identity and local data schema remain unchanged.
+
+The arcade coin slot in the top-right header links directly to the official ChatGPT Settings → Usage page. It opens in a new tab; no credentials, usage values, or account tokens are collected by Ghost Deck.

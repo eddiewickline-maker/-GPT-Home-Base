@@ -195,3 +195,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
  .primary-nav .navitem{font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){.hero::before,.hero::after{animation:none;opacity:0}}
+
+/* Arcade credit slot: opens the official usage dashboard without reading account data. */
+.head #credits{display:grid;place-items:center;flex:none;width:46px;height:45px;padding:0;border-image-source:var(--frame-steel);text-decoration:none}
+.coin-slot{display:grid;position:relative;place-items:end center;width:20px;height:28px;border:1px solid #71867b;border-radius:3px;background:linear-gradient(135deg,#4c5550,#14211b 48%,#38423d);box-shadow:inset 0 0 0 1px #101611,0 1px 3px #000;overflow:hidden}
+.coin-slot::before{content:"";position:absolute;top:3px;left:50%;transform:translateX(-50%);width:6px;height:13px;border:1px solid #7b9a80;border-radius:2px;background:#040804;box-shadow:inset 1px 1px 3px #000,0 0 3px #9cff9c66}
+.coin-slot span{font:700 12px/1 var(--terminal-font);color:var(--lit-phosphor);text-shadow:0 0 4px #6dffa4;position:relative;bottom:1px}
+.head #credits:hover .coin-slot{box-shadow:inset 0 0 0 1px #101611,0 0 7px #8affad97}
+@media(max-width:720px){.head #credits{width:44px;height:44px}}
+@media(max-width:420px){.brand{font-size:clamp(13px,3.8vw,16px)}}
+@media(max-width:370px){.brand span{white-space:normal;line-height:1}.head #credits{width:44px}}

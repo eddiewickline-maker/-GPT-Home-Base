@@ -103,3 +103,15 @@ test('Ghost Deck preserves the manifest identity and storage key, and separates 
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  for(const match of sw.matchAll(/'\.\/(assets\/[^']+|deck\.css)'/g))assert.ok(fs.existsSync(path.join(__dirname,'..',match[1])));
 });
+
+test('arcade credit slot opens official usage settings in a separate tab',()=>{
+ const link=html.match(/<a id="credits"[^>]*>/)?.[0];
+ assert.ok(link);
+ assert.match(link,/href="https:\/\/chatgpt\.com\/settings\/usage"/);
+ assert.match(link,/target="_blank"/);
+ assert.match(link,/rel="noopener noreferrer"/);
+ assert.match(link,/aria-label="Check ChatGPT usage and limits"/);
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ assert.match(html,/deck\.css\?v=10/);
+ assert.match(sw,/deck\.css\?v=10/);
+});
