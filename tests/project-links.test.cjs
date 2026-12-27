@@ -62,3 +62,31 @@ test('manually choosing project rejects unrelated links and keeps the existing i
  const id=run('state.items[0].id');run('openItem('+JSON.stringify(id)+')');get('titleField').value='Renamed';get('itemForm').handlers.submit({preventDefault(){}});
  assert.equal(run('state.items.length'),1);assert.equal(run('state.items[0].id'),id);assert.equal(run('state.items[0].title'),'Renamed');
 });
+
+test('notebook filters notes, opens directly, and preserves Markdown in existing backup schema',()=>{
+ const b=boot(),{get,run,all}=b;
+ get('openNotebook').onclick();assert.equal(run('view'),null);
+ run("openItem(null,'note')");assert.equal(get('kind').value,'note');assert.equal(get('noteToolbar').hidden,false);
+ get('titleField').value='Chapter idea';get('noteField').value='A *quiet* thought.\n\n**Ending.**';
+ get('itemForm').handlers.submit({preventDefault(){}});
+ let saved=JSON.parse(b.storage.get('home-base.chatgpt.v1'));
+ assert.equal(saved.items[0].note,'A *quiet* thought.\n\n**Ending.**');assert.equal(saved.items[0].format,'markdown');
+ assert.equal(boot(saved).run('state.items[0].format'),'markdown');
+ assert.ok(all(get('content'),n=>n.tag==='em'&&n.textContent==='quiet').length);
+ assert.ok(all(get('content'),n=>n.tag==='strong'&&n.textContent==='Ending.').length);
+ run("openItem(state.items[0].id)");assert.equal(get('noteField').value,saved.items[0].note);
+ run('setPreview(true)');assert.equal(get('noteField').hidden,true);assert.ok(all(get('notePreview'),n=>n.tag==='em').length);
+});
+test('Markdown preview treats HTML as inert literal text and keeps paragraph breaks',()=>{
+ const b=boot();b.run('renderMarkdown(document.getElementById("notePreview"), "<img src=x onerror=alert(1)>\\n\\n***both***")');
+ assert.equal(b.all(b.get('notePreview'),n=>n.tag==='img').length,0);
+ assert.ok(b.all(b.get('notePreview'),n=>n.textContent==='<img src=x onerror=alert(1)>').length);
+ assert.ok(b.all(b.get('notePreview'),n=>n.tag==='br').length);
+ assert.ok(b.all(b.get('notePreview'),n=>n.tag==='em'&&n.textContent==='both').length);
+});
+test('note toolbar wraps a selected range without destroying other text',()=>{
+ const b=boot(), f=b.get('noteField');b.run("openItem(null,'note')");
+ f.value='A quiet thought';f.selectionStart=2;f.selectionEnd=7;f.maxLength=12000;
+ f.setRangeText=(s,a,z)=>{f.value=f.value.slice(0,a)+s+f.value.slice(z)};f.focus=()=>{};f.setSelectionRange=(a,z)=>{f.selectionStart=a;f.selectionEnd=z};
+ b.get('formatItalic').onclick();assert.equal(f.value,'A *quiet* thought');assert.equal(f.value.slice(f.selectionStart,f.selectionEnd),'quiet');
+});
