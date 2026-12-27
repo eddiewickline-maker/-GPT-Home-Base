@@ -1,6 +1,6 @@
-# Home Base for ChatGPT
+# The Study — Home Base for ChatGPT
 
-A standalone, mobile-first launcher and personal organizer. Served from the root of the dedicated `-GPT-Home-Base` GitHub Pages repository, independent from the Claude Home Base.
+A standalone, mobile-first launcher and personal organizer with an Eastern Oregon homestead theme. The Open link launches chatgpt.com in a separate browsing context. The Western artwork, locally hosted Cormorant Garamond fonts (SIL OFL; see assets/OFL-Cormorant.txt), and interface assets are cached for offline use. The theme keeps the same browser-storage key and installed-app identity. Served from the root of the dedicated `-GPT-Home-Base` GitHub Pages repository, independent from the Claude Home Base.
 
 - Save normal ChatGPT conversation or project URLs from the browser address bar while signed in. ChatGPT URLs ending in `/project` are recognized automatically, including links with a trailing slash, query, or fragment. Projects have a folder icon; no public shared links or changes to project permissions are needed. Existing saved project URLs are recognized without losing their other details.
 - Add resources, notes, tags, favorites, and custom spaces. Search covers all spaces. Reorder by dragging items on desktop or using Move up/down in an item's options on mobile.
@@ -12,3 +12,4 @@ A standalone, mobile-first launcher and personal organizer. Served from the root
 To test locally: serve the repository with `python -m http.server 8000`, then open `http://localhost:8000/`.
 
 Regression tests: `node --test tests/project-links.test.cjs`.
+
