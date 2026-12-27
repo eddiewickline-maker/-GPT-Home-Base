@@ -1,24 +1,24 @@
 {
-  "name": "Home Base \u00b7 ChatGPT",
-  "short_name": "GPT Home Base",
+  "name": "The Study",
+  "short_name": "The Study",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ea",
-  "theme_color": "#193b36",
+  "background_color": "#302822",
+  "theme_color": "#302822",
   "icons": [
     {
-      "src": "line-192.png",
+      "src": "assets/study-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "line-512.png",
+      "src": "assets/study-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

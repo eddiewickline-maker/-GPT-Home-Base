@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#193b36">
+<meta name="theme-color" content="#302822">
 <meta name="robots" content="noindex,nofollow">
-<title>Home Base · ChatGPT</title>
+<title>The Study</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="line-192.png">
+<link rel="icon" href="assets/study-192.png">
 <style>
 :root{color-scheme:light;--ink:#20332f;--muted:#66746c;--paper:#f5f3ea;--card:#fffdf7;--line:#dcded2;--green:#193b36;--accent:#b68b53;--white:#fffdf5;--radius:16px}
 *{box-sizing:border-box}[hidden]{display:none!important} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif} button,input,textarea,select{font:inherit} button,a,input,select,textarea{touch-action:manipulation} button,a{ -webkit-tap-highlight-color:transparent} a{color:inherit} button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b68b53;outline-offset:3px}
@@ -24,20 +24,32 @@
 #itemDialog.note-mode{width:min(740px,calc(100% - 24px))}#itemDialog.note-mode #noteField{min-height:clamp(200px,42dvh,440px);font:17px/1.65 Georgia,serif;resize:vertical}#noteTransfer{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}#noteTransfer .btn{font-size:13px;min-height:40px}.note-mode #titleField{font-size:18px}
 @media(max-width:720px){.writer-tools{margin-bottom:13px;gap:8px}.writer-tool{padding:10px;gap:8px;min-height:64px}.writer-tool strong{font-size:16px}.writer-tool .subtle{font-size:11px}#itemDialog.note-mode{padding:16px}#itemDialog.note-mode #noteField{min-height:clamp(170px,36dvh,350px)}}
 </style>
+<link rel="stylesheet" href="study.css">
 </head>
 <body>
-<header><div class="head"><div class="brand"><img src="line-192.png" alt=""><div><h1>Home Base</h1><small>ChatGPT</small></div></div><a class="header-link" href="https://chatgpt.com/" rel="noopener">Open ChatGPT ↗</a></div></header>
+<header class="study-header">
+<div class="hero"><img src="assets/homestead.webp" alt="A weathered white homestead in the Eastern Oregon high desert" width="1024" height="397"><span class="window-glow" aria-hidden="true"></span></div>
+<div class="head" aria-label="Study shortcuts">
+<a class="header-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open a new ChatGPT tab">Open</a>
+<button class="btn" id="add">＋ Add</button>
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search saved items" placeholder="Search saved items…"></label>
+<button id="settings" class="btn secondary" aria-label="Settings and backups">⚙ <span class="settings-text">Settings</span></button>
+</div>
+<h1 class="study-title"><img src="assets/study-title.webp" alt="The Study" width="1024" height="149"></h1>
+</header>
 <main class="shell">
-<div class="intro"><div><h2>Your study</h2><p id="summary">A place for things worth keeping.</p></div><button class="btn" id="add">＋ <span class="desktoplabel">Add to Home Base</span><span class="mobilelabel">Add</span></button></div>
-<div class="writer-tools" aria-label="Writing tools"><a class="writer-tool" href="https://eddiewickline-maker.github.io/scriptorium/" target="_blank" rel="noopener"><span class="roomicon" aria-hidden="true">✒</span><span><strong>Scriptorium ↗</strong><span class="subtle">Manuscript editor</span></span></a><button class="writer-tool" id="openNotebook" type="button"><span class="roomicon" aria-hidden="true">▤</span><span><strong>Notebook</strong><span class="subtle" id="notebookCount">Story &amp; chapter ideas</span></span></button></div>
-<div class="controls"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search saved items" placeholder="Search conversations, notes, tags…"></label><button id="settings" class="btn secondary" aria-label="Settings and backups">⚙ <span class="desktoplabel">Settings</span></button></div>
+<div class="intro"><p id="summary">A place for things worth keeping.</p></div>
+<div class="writer-tools" aria-label="Writing tools">
+<a class="writer-tool" href="https://eddiewickline-maker.github.io/scriptorium/" target="_blank" rel="noopener"><span class="roomicon quill" aria-hidden="true"></span><span><strong>Scriptorium</strong><span class="subtle">Manuscript editor</span></span></a>
+<button class="writer-tool" id="openNotebook" type="button"><span class="roomicon journal" aria-hidden="true"></span><span><strong>Notebook</strong><span class="subtle" id="notebookCount">Story &amp; chapter ideas</span></span></button>
+</div>
 <div class="layout"><nav class="rail" id="nav" aria-label="Your spaces"></nav><div class="main" id="content"></div></div>
 <footer class="foot">Saved on this device. <button id="backupQuick">Export a backup</button></footer>
 </main>
 <div class="status" id="status" hidden role="status"></div>
 <dialog id="itemDialog"><form id="itemForm"><h2 id="itemHeading">Save an item</h2><label for="kind">Type</label><select id="kind"><option value="chat">ChatGPT conversation</option><option value="project">ChatGPT project</option><option value="link">Website / resource</option><option value="note">Note</option></select><label for="titleField">Title</label><input id="titleField" required maxlength="150" placeholder="Give it a name"><div id="urlGroup"><label for="urlField">URL</label><input id="urlField" type="url" placeholder="https://chatgpt.com/c/…"><p class="hint" id="urlHint">Copy the address from your own conversation or project. No public Share link is needed.</p></div><label for="roomField">Space</label><select id="roomField"></select><label for="tagsField">Tags</label><input id="tagsField" maxlength="300" placeholder="research, chapter, ideas"><label for="noteField">Notes</label><div class="note-toolbar" id="noteToolbar" hidden role="toolbar" aria-label="Note formatting"><button type="button" class="btn secondary" id="formatItalic" title="Italic" aria-label="Italic">I</button><button type="button" class="btn secondary" id="formatBold" title="Bold" aria-label="Bold">B</button><button type="button" class="btn secondary" id="formatHeading" title="Heading" aria-label="Heading">H</button><button type="button" class="btn secondary" id="formatBullet" aria-label="Bullet list">• List</button><button type="button" class="btn secondary" id="togglePreview" aria-pressed="false">Preview</button></div><textarea id="noteField" maxlength="12000" placeholder="Anything you want to remember"></textarea><div class="note-preview" id="notePreview" hidden aria-label="Formatted note preview"></div><div id="noteTransfer" hidden><button type="button" class="btn secondary" id="copyMarkdown">Copy Markdown</button><button type="button" class="btn secondary" id="downloadMarkdown">Download .md</button></div><p class="hint" id="noteHint" hidden>Select words, then tap a formatting button. Copy Markdown into ChatGPT or paste/import into Scriptorium. Save before closing.</p><p id="itemError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save item</button></div></form></dialog>
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
-<dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Home Base</button><button class="btn secondary" id="newRoom">＋ Create space</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
+<dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install The Study</button><button class="btn secondary" id="newRoom">＋ Create space</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <script>
@@ -80,8 +92,8 @@ function render(){
  $('summary').textContent=state.items.length?state.items.length+' saved '+(state.items.length===1?'item':'items')+' · '+state.rooms.length+' spaces':'A place for things worth keeping.';
  let c=$('content'),q=$('search').value.trim(),room=state.rooms.find(r=>r.id===view);c.replaceChildren();
  if(!q&&view==='all'){
- c.append(header('Your spaces',button('＋ New space','btn secondary',()=>openRoom())));
- let grid=el('div','roomgrid');for(let r of state.rooms){let b=button('','room',()=>{view=r.id;render()});let labels=el('span');labels.append(el('strong','',r.name),el('span','subtle',state.items.filter(i=>i.room===r.id).length+' saved'));b.append(el('span','roomicon',r.icon),labels,el('span','arrow','›'));grid.append(b)}c.append(grid)
+ c.append(header('Spaces',button('＋ New space','btn secondary',()=>openRoom())));
+ let grid=el('div','roomgrid');for(let r of state.rooms){let b=button('','room',()=>{view=r.id;render()});let labels=el('span');labels.append(el('strong','',r.name),el('span','subtle',state.items.filter(i=>i.room===r.id).length+' saved'));b.append(el('span','roomicon',r.icon),labels,el('span','arrow','›'));b.setAttribute('aria-label','Open space: '+r.name);grid.append(b)}c.append(grid)
  }
  let title=view===null?(q?'Search notes':'Notebook'):q?'Search results':room?room.name:view==='favorites'?'Favorites':'Saved items';
  c.append(header(title,view===null?button('＋ New note','btn',()=>openItem(null,'note')):!q&&room?button('Edit space','btn secondary',()=>openRoom(room.id)):null));
@@ -144,3 +156,4 @@ let installEvent;window.addEventListener('beforeinstallprompt',e=>{e.preventDefa
 render();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
+
