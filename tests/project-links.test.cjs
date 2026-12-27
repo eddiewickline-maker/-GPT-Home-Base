@@ -112,6 +112,38 @@ test('arcade credit slot opens official usage settings in a separate tab',()=>{
  assert.match(link,/rel="noopener noreferrer"/);
  assert.match(link,/aria-label="Check ChatGPT usage and limits"/);
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.match(html,/deck\.css\?v=10/);
- assert.match(sw,/deck\.css\?v=10/);
+ assert.match(html,/deck\.css\?v=11/);
+ assert.match(sw,/deck\.css\?v=11/);
+});
+
+test('terminal amount is local, accurately formatted, and never implies a live balance',()=>{
+ const b=boot();
+ assert.equal(b.get('terminalAmount').textContent,'—');
+ assert.equal(b.get('terminalBalanceTime').textContent,'Not entered');
+ assert.equal(b.run("parseTerminalAmount('12.34')"),1234);
+ assert.equal(b.run("parseTerminalAmount('-0.05')"),-5);
+ assert.throws(()=>b.run("parseTerminalAmount('1e9')"));
+ assert.throws(()=>b.run("parseTerminalAmount('12.345')"));
+ b.get('terminalBalanceInput').value='26.05';
+ b.get('terminalBalanceForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.get('terminalAmount').textContent,'$26.05');
+ assert.match(b.get('terminalBalanceTime').textContent,/Manual/);
+ assert.equal(JSON.parse(b.storage.get('ghost-deck.daily-tools.v1')).cents,2605);
+ assert.equal(b.storage.has('home-base.chatgpt.v1'),false);
+ b.get('terminalBalanceInput').value='';b.get('terminalBalanceForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.get('terminalAmount').textContent,'—');
+});
+test('terminal artifact configuration rejects unsafe URLs and stores only valid local links',()=>{
+ const b=boot();
+ b.get('terminalTrackerUrl').value='https://claude.ai/artifacts/example';
+ b.get('terminalRosaryUrl').value='javascript:alert(1)';
+ b.get('terminalForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.storage.has('ghost-deck.daily-tools.v1'),false);
+ b.get('terminalRosaryUrl').value='https://example.com/rosary';
+ b.get('terminalFieldUrl').value='https://example.com/field';
+ b.get('terminalForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.get('terminalRosaryStatus').textContent,'Open artifact');
+ assert.equal(b.get('terminalTrackerLink').href,'https://claude.ai/artifacts/example');
+ assert.equal(JSON.parse(b.storage.get('ghost-deck.daily-tools.v1')).field,'https://example.com/field');
+ assert.equal(b.run("terminalUrl('https://u:p@example.com')"),null);
 });

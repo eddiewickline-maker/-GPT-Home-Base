@@ -205,3 +205,38 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:720px){.head #credits{width:44px;height:44px}}
 @media(max-width:420px){.brand{font-size:clamp(13px,3.8vw,16px)}}
 @media(max-width:370px){.brand span{white-space:normal;line-height:1}.head #credits{width:44px}}
+
+
+/* An actual functioning CRT beneath the illustrated cyberdeck. */
+.terminal-housing{margin-top:11px;padding:10px;border:9px solid #526059;border-image:var(--frame-steel) 34 stretch;background:linear-gradient(150deg,#26372c,#0d1912 72%);box-shadow:0 4px 10px #000a,inset 0 0 0 1px #6a817433;position:relative}
+.terminal-screen{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;padding:13px 17px 16px;border:2px solid #3a5846;border-radius:14px;background:repeating-linear-gradient(0deg,#9affaf06 0 1px,transparent 1px 4px),radial-gradient(ellipse at 48% 44%,#163728,#07140e 76%);box-shadow:inset 0 0 30px #000d,0 0 12px #6aff9d17;color:#afffc7;text-shadow:0 0 7px #77ffa87a;overflow:hidden;font-family:var(--terminal-font)}
+.terminal-screen::after{content:'';pointer-events:none;position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 20px #000b;background:linear-gradient(125deg,#c6ffd00a,transparent 38%,#00000016)}
+.terminal-top{grid-column:1/-1;display:flex;align-items:center;gap:8px;border-bottom:1px solid #59976c55;padding-bottom:7px;font-size:11px;letter-spacing:.11em;color:#a6d7b7}
+.terminal-led{width:7px;height:7px;border-radius:50%;background:#a2ffc4;box-shadow:0 0 6px #61ffa1}
+.terminal-config{margin-left:auto;padding:8px 4px;color:#8dd9a9;background:none;border:0;font:inherit;letter-spacing:0;text-decoration:underline;text-underline-offset:3px}
+.terminal-balance{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
+.terminal-caption{font-size:12px;letter-spacing:.1em;color:#a0dab4}
+.terminal-balance-value{display:flex;align-items:center;gap:6px;max-width:100%;font:700 clamp(27px,5.8vw,46px)/1.25 var(--terminal-font);letter-spacing:-.04em;background:none;border:0;color:#b7ffd0;text-shadow:0 0 11px #68ff9bab;padding:0;white-space:nowrap}
+#terminalAmount{overflow-wrap:anywhere;white-space:normal}
+.terminal-cursor{width:.43em;height:.82em;background:#83ffb2;box-shadow:0 0 11px #63ffa6;flex:0 0 .43em;animation:terminal-blink 2.4s step-end infinite}
+@keyframes terminal-blink{0%,65%{opacity:1}66%,100%{opacity:0}}
+.terminal-time{font:11px/1.4 var(--terminal-font);color:#9bc8aa;overflow-wrap:anywhere}
+.terminal-tracker{padding:5px 0;color:#b5f6ca;background:none;border:0;font:12px/1.3 var(--terminal-font);text-decoration:underline;text-underline-offset:3px;text-align:left}
+.terminal-tracker[hidden]{display:none}
+.terminal-tools{display:grid;gap:6px;min-width:0}
+.terminal-launch{display:flex;align-items:center;text-align:left;gap:12px;width:100%;min-height:56px;background:linear-gradient(90deg,#19382955,#12301a44);border:1px solid #4f94685c;border-radius:5px;color:#a9f9c1;padding:8px 9px;text-shadow:0 0 8px #6cff9b55;box-shadow:inset 0 0 12px #77fca008;font-family:var(--terminal-font)}
+.terminal-launch:hover,.terminal-balance-value:hover,.terminal-tracker:hover,.terminal-config:hover{color:#e0ffeb;filter:brightness(1.12)}
+.terminal-launch strong{display:block;font-size:15px;line-height:1.2}
+.terminal-launch small{display:block;font-size:10px;color:#9bcca9;margin-top:3px}
+.terminal-launch[data-linked=true] small{color:#b5ffd0}
+.terminal-chevron{margin-left:auto;color:#9de6b7;font-size:21px}
+.terminal-rosary{position:relative;width:29px;height:29px;flex:0 0 29px;align-self:center;border:3px dotted #acffcb;border-radius:50%;filter:drop-shadow(0 0 3px #45ff83);margin-bottom:12px}
+.terminal-rosary::after{content:'';position:absolute;width:2px;height:14px;bottom:-15px;left:50%;transform:translateX(-50%);background:#acffcb}
+.terminal-rosary i{position:absolute;bottom:-8px;width:10px;height:2px;left:50%;transform:translateX(-50%);background:#acffcb}
+.terminal-meter{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:30px;height:38px;flex:0 0 30px;border:2px solid #a8ffca;border-radius:4px 4px 7px 7px;padding:4px;filter:drop-shadow(0 0 3px #45ff83)}
+.terminal-meter i{width:100%;height:9px;border:1px solid #a8ffca;background:#73e69b66}
+.terminal-meter b{width:12px;height:12px;border:1px solid #a8ffca;border-radius:50%;position:relative}
+.terminal-meter b::after{content:'';position:absolute;top:2px;left:6px;width:1px;height:5px;background:#afffc7;transform:rotate(35deg);transform-origin:bottom}
+@media(max-width:720px){.terminal-housing{padding:5px;border-width:7px;margin-top:8px}.terminal-screen{gap:7px 9px;padding:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:10px}.terminal-balance-value{font-size:clamp(24px,6.4vw,32px)}.terminal-launch{padding:6px;gap:7px;min-height:53px}.terminal-launch strong{font-size:12px}.terminal-launch small{font-size:10px}.terminal-rosary{width:23px;height:23px;flex-basis:23px}.terminal-meter{width:23px;height:32px;flex-basis:23px;padding:3px}.terminal-meter b{height:10px;width:10px}.terminal-chevron{font-size:17px}.terminal-caption,.terminal-tracker{font-size:11px}}
+@media(max-width:370px){.terminal-screen{padding:8px;gap:7px}.terminal-launch{gap:6px}.terminal-chevron{display:none}.terminal-time{font-size:10px}.terminal-launch small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.terminal-cursor{animation:none}}
