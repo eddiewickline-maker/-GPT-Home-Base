@@ -5,23 +5,23 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#19151c",
-  "theme_color": "#19151c",
+  "background_color": "#08130e",
+  "theme_color": "#08130e",
   "icons": [
     {
-      "src": "assets/deck-192.png",
+      "src": "assets/phosphor-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/deck-512.png",
+      "src": "assets/phosphor-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "assets/deck-maskable-512.png",
+      "src": "assets/phosphor-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
