@@ -98,7 +98,7 @@ test('Ghost Deck preserves the manifest identity and storage key, and separates 
  assert.equal(b.run('KEY'),'home-base.chatgpt.v1');
  assert.equal(b.get('primaryNav').children.length,3);
  assert.equal(b.get('nav').children.length,6);
- assert.match(html,/assets\/deck-triptych\.webp/);
+ assert.match(html,/assets\/ghost-console\.webp/);
  for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(__dirname,'..',icon.src)));
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
  for(const match of sw.matchAll(/'\.\/(assets\/[^']+|deck\.css)'/g))assert.ok(fs.existsSync(path.join(__dirname,'..',match[1])));
@@ -112,8 +112,8 @@ test('arcade credit slot opens official usage settings in a separate tab',()=>{
  assert.match(link,/rel="noopener noreferrer"/);
  assert.match(link,/aria-label="Check ChatGPT usage and limits"/);
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.match(html,/deck\.css\?v=11/);
- assert.match(sw,/deck\.css\?v=11/);
+ assert.match(html,/deck\.css\?v=12/);
+ assert.match(sw,/deck\.css\?v=12/);
 });
 
 test('terminal amount is local, accurately formatted, and never implies a live balance',()=>{
@@ -146,4 +146,15 @@ test('terminal artifact configuration rejects unsafe URLs and stores only valid 
  assert.equal(b.get('terminalTrackerLink').href,'https://claude.ai/artifacts/example');
  assert.equal(JSON.parse(b.storage.get('ghost-deck.daily-tools.v1')).field,'https://example.com/field');
  assert.equal(b.run("terminalUrl('https://u:p@example.com')"),null);
+});
+
+test('unified console includes all four daily tool links and retains local overrides',()=>{
+ const b=boot();
+ const expected={consoleBill:'https://claude.ai/artifact/QoEH3GqECaMDYZ1nmj8j31',terminalRosary:'https://claude.ai/artifact/GHCi8yrZSvEhRVeCsF6thp',terminalField:'https://claude.ai/artifact/D3CKRwW8FSE1sZmgVpRrub',consoleScriptorium:'https://eddiewickline-maker.github.io/scriptorium/'};
+ for(const [id,url] of Object.entries(expected)){const tag=html.match(new RegExp('<a id="'+id+'"[^>]*>'))[0];assert.ok(tag.includes('href="'+url+'"'));assert.ok(tag.includes('target="_blank"'));assert.ok(tag.includes('rel="noopener noreferrer"'));}
+ assert.equal(b.get('terminalRosary').href,expected.terminalRosary);
+ b.get('terminalRosaryUrl').value='https://example.com/custom';b.get('terminalForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.get('terminalRosary').href,'https://example.com/custom');
+ b.get('terminalRosaryUrl').value='';b.get('terminalForm').handlers.submit({preventDefault(){}});
+ assert.equal(b.get('terminalRosary').href,expected.terminalRosary);
 });
