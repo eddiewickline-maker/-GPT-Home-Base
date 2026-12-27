@@ -278,3 +278,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(max-width:620px){.console-art{aspect-ratio:1.12}.console-glass{inset:11% 8.9% 25.5%;justify-content:center}.console-app{min-height:38px}.console-lamp{top:87.85%}}
 @media(max-width:350px){.console-app{font-size:11px;min-height:34px;gap:3px}.console-app .terminal-meter,.console-app .terminal-rosary{flex-basis:13px;width:13px}.console-toolbar{font-size:10px}.console-glass{gap:3px;padding:3px}}
 @media(prefers-reduced-motion:reduce){.console-lamp{animation:none;opacity:.35}}
+
+/* A wandering phosphor ghost with four icon-only shortcuts. */
+.phantom-screen{inset:11.9% 9.3% 26.1%;overflow:hidden;justify-content:stretch;gap:0;padding:0;isolation:isolate;background:repeating-linear-gradient(0deg,#a4ffd207 0 1px,transparent 1px 3px)}
+.phantom-static{position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.29;background:repeating-linear-gradient(0deg,transparent 0 3px,#72ffad11 3px 4px,transparent 4px 7px),repeating-linear-gradient(91deg,transparent 0 3px,#90ffc50e 3px 4px,transparent 4px 9px),radial-gradient(ellipse at 54% 47%,#68fda51c,transparent 72%);background-size:100% 7px,11px 13px,100% 100%;animation:phantom-noise 11s steps(15,end) infinite}
+.phantom-screen::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,#0003 0 1px,transparent 1px 4px);box-shadow:inset 0 0 22px #00100880;border-radius:inherit}
+.phantom-field{position:relative;flex:1;min-height:0;z-index:1;overflow:hidden}
+.phantom-link{position:absolute;display:grid;place-items:center;width:clamp(55px,20cqw,144px);height:auto;aspect-ratio:100/112;left:38%;top:8%;color:#a5ffb9;animation:phantom-wander 30s ease-in-out infinite;filter:drop-shadow(0 0 3px #8cffb7) drop-shadow(0 0 12px #41ff8370);outline-offset:4px}
+.phantom-link svg{width:92%;height:92%;overflow:visible}
+.phantom-body{fill:#98ffb9;stroke:#c5ffcf;stroke-width:1.5;stroke-linejoin:round}
+.phantom-eye{fill:#063925}
+.phantom-fold{fill:none;stroke:#126c40;stroke-width:1.8;stroke-linecap:round}
+.phantom-link:hover,.phantom-link:focus-visible{animation-play-state:paused;filter:drop-shadow(0 0 5px #aaffa9) drop-shadow(0 0 15px #61ff9f)}
+.phantom-link:focus-visible,.phantom-app:focus-visible{outline:2px solid #d1ffde}
+@keyframes phantom-wander{0%,100%{left:38%;top:8%;opacity:.97}22%{left:67%;top:19%;opacity:.85}46%{left:44%;top:5%;opacity:1}70%{left:4%;top:16%;opacity:.88}86%{left:18%;top:6%;opacity:.96}}
+@keyframes phantom-noise{0%{background-position:0 0,0 0,50% 50%}100%{background-position:0 35px,33px 26px,50% 50%}}
+.phantom-apps{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-items:center;gap:0;flex:0 0 39%;padding:0 3% 3%;border:0}
+.phantom-app{width:100%;height:100%;max-width:100px;max-height:100px;min-height:44px;display:grid;place-items:center;padding:clamp(5px,1.3cqw,12px);border:0;border-radius:6px;background:transparent;box-shadow:none;color:#aaffbf;text-decoration:none;filter:drop-shadow(0 0 4px #68ff8a99)}
+.phantom-app svg{display:block;width:100%;height:100%;max-width:64px;max-height:64px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.phantom-app .rosary-beads{fill:currentColor;stroke:none}
+.phantom-app:hover,.phantom-app:focus-visible{background:#1a6e3935;color:#ddffe7;filter:drop-shadow(0 0 6px #8bffa3)}
+@media(max-width:620px){.phantom-screen{inset:11% 8.9% 25.5%}.phantom-link{width:clamp(52px,18cqw,92px)}.phantom-app{padding:clamp(5px,1.5cqw,9px)}}
+@media(prefers-reduced-motion:reduce){.phantom-link,.phantom-static{animation:none}.phantom-link{left:38%;top:8%;opacity:1}}

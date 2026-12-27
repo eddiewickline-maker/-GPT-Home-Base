@@ -112,26 +112,21 @@ test('arcade credit slot opens official usage settings in a separate tab',()=>{
  assert.match(link,/rel="noopener noreferrer"/);
  assert.match(link,/aria-label="Check ChatGPT usage and limits"/);
  const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
- assert.match(html,/deck\.css\?v=12/);
- assert.match(sw,/deck\.css\?v=12/);
+ assert.match(html,/deck\.css\?v=13/);
+ assert.match(sw,/deck\.css\?v=13/);
 });
 
-test('terminal amount is local, accurately formatted, and never implies a live balance',()=>{
- const b=boot();
- assert.equal(b.get('terminalAmount').textContent,'—');
- assert.equal(b.get('terminalBalanceTime').textContent,'Not entered');
- assert.equal(b.run("parseTerminalAmount('12.34')"),1234);
- assert.equal(b.run("parseTerminalAmount('-0.05')"),-5);
- assert.throws(()=>b.run("parseTerminalAmount('1e9')"));
- assert.throws(()=>b.run("parseTerminalAmount('12.345')"));
- b.get('terminalBalanceInput').value='26.05';
- b.get('terminalBalanceForm').handlers.submit({preventDefault(){}});
- assert.equal(b.get('terminalAmount').textContent,'$26.05');
- assert.match(b.get('terminalBalanceTime').textContent,/Manual/);
- assert.equal(JSON.parse(b.storage.get('ghost-deck.daily-tools.v1')).cents,2605);
- assert.equal(b.storage.has('home-base.chatgpt.v1'),false);
- b.get('terminalBalanceInput').value='';b.get('terminalBalanceForm').handlers.submit({preventDefault(){}});
- assert.equal(b.get('terminalAmount').textContent,'—');
+test('the CRT contains only the four launch icons and a clickable ghost, and no balance display',()=>{
+ const screen=html.slice(html.indexOf('<div class="console-glass'),html.indexOf('<span class="console-lamp'));
+ assert.equal((screen.match(/<a /g)||[]).length,5);
+ assert.doesNotMatch(screen,/terminalBalance|terminalAmount|terminalTrackerLink|terminalTrackerSetup/);
+ const ghost=html.match(/<a id="consoleGhost"[^>]*>/)[0];
+ assert.match(ghost,/href="https:\/\/chatgpt\.com\/"/);
+ assert.match(ghost,/target="_blank"/);
+ assert.match(ghost,/rel="noopener noreferrer"/);
+ const css=fs.readFileSync(path.join(__dirname,'../deck.css'),'utf8');
+ assert.match(css,/animation:phantom-wander 30s/);
+ assert.match(css,/prefers-reduced-motion:reduce[^\n]*phantom-link/);
 });
 test('terminal artifact configuration rejects unsafe URLs and stores only valid local links',()=>{
  const b=boot();
@@ -142,8 +137,8 @@ test('terminal artifact configuration rejects unsafe URLs and stores only valid 
  b.get('terminalRosaryUrl').value='https://example.com/rosary';
  b.get('terminalFieldUrl').value='https://example.com/field';
  b.get('terminalForm').handlers.submit({preventDefault(){}});
- assert.equal(b.get('terminalRosaryStatus').textContent,'Open artifact');
- assert.equal(b.get('terminalTrackerLink').href,'https://claude.ai/artifacts/example');
+ assert.equal(b.get('terminalRosary').href,'https://example.com/rosary');
+ assert.equal(b.get('consoleBill').href,'https://claude.ai/artifacts/example');
  assert.equal(JSON.parse(b.storage.get('ghost-deck.daily-tools.v1')).field,'https://example.com/field');
  assert.equal(b.run("terminalUrl('https://u:p@example.com')"),null);
 });
@@ -151,7 +146,8 @@ test('terminal artifact configuration rejects unsafe URLs and stores only valid 
 test('unified console includes all four daily tool links and retains local overrides',()=>{
  const b=boot();
  const expected={consoleBill:'https://claude.ai/artifact/QoEH3GqECaMDYZ1nmj8j31',terminalRosary:'https://claude.ai/artifact/GHCi8yrZSvEhRVeCsF6thp',terminalField:'https://claude.ai/artifact/D3CKRwW8FSE1sZmgVpRrub',consoleScriptorium:'https://eddiewickline-maker.github.io/scriptorium/'};
- for(const [id,url] of Object.entries(expected)){const tag=html.match(new RegExp('<a id="'+id+'"[^>]*>'))[0];assert.ok(tag.includes('href="'+url+'"'));assert.ok(tag.includes('target="_blank"'));assert.ok(tag.includes('rel="noopener noreferrer"'));}
+ for(const [id,url] of Object.entries(expected)){const tag=html.match(new RegExp('<a id="'+id+'"[^>]*>'))[0];assert.ok(tag.includes('href="'+url+'"'));assert.ok(tag.includes('target="_blank"'));assert.ok(tag.includes('rel="noopener noreferrer"'));assert.ok(tag.includes('aria-label='));}
+ assert.equal(b.get('consoleBill').href,expected.consoleBill);
  assert.equal(b.get('terminalRosary').href,expected.terminalRosary);
  b.get('terminalRosaryUrl').value='https://example.com/custom';b.get('terminalForm').handlers.submit({preventDefault(){}});
  assert.equal(b.get('terminalRosary').href,'https://example.com/custom');
