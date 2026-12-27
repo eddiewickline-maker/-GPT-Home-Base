@@ -1,5 +1,5 @@
-const CACHE='home-base-chatgpt-v8-phosphor-deck-r2';
-const FILES=['./','./index.html','./manifest.webmanifest','./deck.css','./deck.css?v=8','./assets/deck-triptych.webp','./assets/phosphor-oxblood.webp','./assets/phosphor-steel.webp','./assets/phosphor-192.png','./assets/phosphor-512.png','./assets/phosphor-maskable-512.png'];
+const CACHE='home-base-chatgpt-v9-phosphor-deck';
+const FILES=['./','./index.html','./manifest.webmanifest','./deck.css','./deck.css?v=9','./assets/deck-triptych.webp','./assets/phosphor-oxblood.webp','./assets/phosphor-steel.webp','./assets/phosphor-192.png','./assets/phosphor-512.png','./assets/phosphor-maskable-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('home-base-chatgpt-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
