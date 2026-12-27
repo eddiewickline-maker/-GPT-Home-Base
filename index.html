@@ -87,6 +87,16 @@ body{font-weight:400;letter-spacing:.025em}
 @media(max-width:620px){.phantom-screen{inset:11% 8.9% 25.5%;padding:2% 3% 1%;font-size:clamp(10px,2.95cqw,17px)}.relay-label{font-size:.83em}.recent-panel{padding-top:2%}.brand{font-size:clamp(14px,4.1vw,23px)}.head .btn,.header-link{font-size:14px}.writer-tool strong{font-size:clamp(16px,4.2vw,23px)}}
 @media(max-width:370px){.brand .brand-wave{width:15px}.brand{font-size:13px;gap:3px}.head .btn,.header-link{font-size:12px}.relay-label{font-size:.77em}.recent-heading{font-size:.8em}}
 @media(prefers-reduced-motion:reduce){.phantom-link{animation:none;left:34%;top:3%;opacity:.9}.phantom-signal,.phantom-static{animation:none}}
+
+/* Three relay lamps: opaque off state masks the artwork's baked-in glow. */
+.console-machine .console-lamp{width:4.4%;aspect-ratio:1;animation:none;opacity:1;mix-blend-mode:normal;background:radial-gradient(circle at 38% 32%,#554b3e,#211d16 65%);border:1px solid #9f8653;box-shadow:0 1px 3px #000,inset 0 0 3px #000;box-sizing:border-box}
+.console-machine .lamp-red{--lamp-color:#ff4944}
+.console-machine .lamp-green{--lamp-color:#86ff9b}
+.console-machine .lamp-amber{--lamp-color:#ffc15b}
+.console-machine[data-relay-online="true"] .lamp-green,.console-machine[data-relay-unread="true"] .lamp-red,.console-machine[data-relay-decision="true"] .lamp-amber{background:radial-gradient(circle at 35% 30%,#fff8df,var(--lamp-color) 42%,#322518 100%);box-shadow:0 0 8px 2px var(--lamp-color),inset 0 0 3px #fff5}
+.relay-lamp-key{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.83em;margin:.6rem 0}
+.relay-lamp-key span::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em;background:var(--legend)}
+.relay-message button{margin-top:.45rem;font-size:.85em}
 </style>
 </head>
 <body>
@@ -141,7 +151,7 @@ body{font-weight:400;letter-spacing:.025em}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
-<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. Sender labels are self-reported.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
+<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <script>
@@ -274,7 +284,20 @@ function renderRecent(){
  for(let i=Math.max(ordered.length,1);i<3;i++)rows.append(el('div','recent-row empty-recent','—'));
 }
 const RELAY_ENDPOINT='https://dixie-flatline.eddiewickline.workers.dev/api/transmissions';
-let relayKey='',relayItems=[],relayBusy=false,relayGeneration=0;
+let relayKey='',relayItems=[],relayBusy=false,relayGeneration=0,relayOnline=false;
+const identityPlatforms=new Set(['Claude','Gemini','ChatGPT']);
+const readRelayIds=key=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(a)?a.filter(i=>typeof i==='string').slice(-250):[])}catch{return new Set()}};
+const readIds=readRelayIds('ghostDeck.relay.read.v1'),reviewedIds=readRelayIds('ghostDeck.relay.reviewed.v1');
+function rememberRelayIds(key,set){try{localStorage.setItem(key,JSON.stringify([...set].slice(-250)))}catch{}}
+function relaySender(item){return identityPlatforms.has(item.platform)?item.platform+(item.callsign?' · '+item.callsign+' (callsign)':''):item.sender+' (unverified)'}
+function updateRelayLamps(){
+ const machine=$('pingDeck').closest('.console-machine');
+ const unread=relayOnline&&relayItems.some(i=>!readIds.has(i.id));
+ const decision=relayOnline&&relayItems.some(i=>i.kind==='decision'&&!reviewedIds.has(i.id));
+ machine.dataset.relayOnline=String(relayOnline);machine.dataset.relayUnread=String(unread);machine.dataset.relayDecision=String(decision);
+ $('relayMarkRead').hidden=!unread;
+ $('pingDeck').setAttribute('aria-label','Ping Dixie; '+(relayOnline?'online':'offline or locked')+(unread?', unread transmissions':'')+(decision?', decision awaiting review':''));
+}
 function relayState(title,status){
  $('relayTitle').textContent=title;$('relayStatus').textContent=status;
 }
@@ -284,12 +307,17 @@ function renderRelayInbox(){
  const list=$('relayMessages');list.replaceChildren();
  for(const item of relayItems){
   const article=el('article','relay-message');
-  article.append(el('h3','',item.title),el('small','',item.sender+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()),el('p','',item.message));
+  article.append(el('h3','',item.title),el('small','',relaySender(item)+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()),el('p','',item.message));
+  if(item.kind==='decision'){
+   if(reviewedIds.has(item.id))article.append(el('small','','Decision reviewed on this device'));
+   else {const review=el('button','btn secondary','Mark reviewed (not approval)');review.type='button';review.addEventListener('click',()=>{reviewedIds.add(item.id);readIds.add(item.id);rememberRelayIds('ghostDeck.relay.reviewed.v1',reviewedIds);rememberRelayIds('ghostDeck.relay.read.v1',readIds);renderRelayInbox()});article.append(review)}
+  }
   list.append(article);
  }
+ updateRelayLamps();
 }
 function clearRelay(){
- relayGeneration++;relayKey='';relayItems=[];$('relayKeyInput').value='';
+ relayGeneration++;relayKey='';relayItems=[];relayOnline=false;$('relayKeyInput').value='';
  relayState('RELAY STANDBY','Unlock relay to check');$('relayFeedback').textContent='Relay locked.';renderRelayInbox();
 }
 function openRelay(){
@@ -312,13 +340,14 @@ async function pingRelay(){
   const payload=await response.json();
   if(generation!==relayGeneration)return;
   if(!Array.isArray(payload.items))throw Error('Unexpected relay response.');
-  relayItems=payload.items.slice(0,50).filter(i=>i&&typeof i.title==='string'&&typeof i.sender==='string'&&typeof i.message==='string'&&Number.isFinite(i.createdAt));
-  renderRelayInbox();
+  relayItems=payload.items.slice(0,50).filter(i=>i&&typeof i.id==='string'&&typeof i.title==='string'&&typeof i.sender==='string'&&typeof i.message==='string'&&Number.isFinite(i.createdAt));
+  relayOnline=true;renderRelayInbox();
   $('relayFeedback').textContent='Dixie online · '+relayItems.length+' recent transmission'+(relayItems.length===1?'':'s');
   const newest=relayItems[0];
-  relayState(newest?newest.sender:'RELAY ONLINE',newest?newest.title:'No transmissions yet');
+  relayState(newest?(identityPlatforms.has(newest.platform)?newest.platform+(newest.callsign?' / '+newest.callsign:''):newest.sender+' ?'):'RELAY ONLINE',newest?newest.title:'No transmissions yet');
  }catch(e){
   if(generation!==relayGeneration)return;
+  relayOnline=false;updateRelayLamps();
   const message=e.name==='AbortError'?'Connection timed out.':(e.message||'Relay unavailable.');
   $('relayFeedback').textContent=message;relayState('RELAY UNAVAILABLE',message);
  }finally{clearTimeout(timeout);relayBusy=false;$('relayRefresh').disabled=false;machine.classList.remove('pinging')}
@@ -330,6 +359,8 @@ $('relayForm').addEventListener('submit',e=>{
  pingRelay();
 });
 $('relayLock').addEventListener('click',clearRelay);
+$('relayMarkRead').addEventListener('click',()=>{for(const item of relayItems)readIds.add(item.id);rememberRelayIds('ghostDeck.relay.read.v1',readIds);renderRelayInbox()});
+updateRelayLamps();
 setInterval(()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()},30000);
 
 renderTerminal();
