@@ -97,6 +97,8 @@ body{font-weight:400;letter-spacing:.025em}
 .relay-lamp-key{display:flex;flex-wrap:wrap;gap:.35rem .8rem;font-size:.83em;margin:.6rem 0}
 .relay-lamp-key span::before{content:"";display:inline-block;width:.65em;height:.65em;border-radius:50%;margin-right:.35em;background:var(--legend)}
 .relay-message button{margin-top:.45rem;font-size:.85em}
+.decision-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}.decision-state{font-weight:bold;display:block;margin:.35rem 0}.decision-state.pending{color:#ffc15b}.decision-state.approved{color:#86ff9b}.decision-state.denied{color:#ff9c96}.decision-note{white-space:pre-wrap;overflow-wrap:anywhere}
+#decisionDialog{max-width:min(560px,calc(100% - 24px))}#decisionDialog .decision-request{max-height:23vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:.6rem 0}#decisionDialog textarea{width:100%;min-height:4.5rem;box-sizing:border-box;resize:vertical}#decisionDialog .hint{margin:.45rem 0}
 </style>
 </head>
 <body>
@@ -151,7 +153,8 @@ body{font-weight:400;letter-spacing:.025em}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
-<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
+<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
+<dialog id="decisionDialog"><form id="decisionForm"><h2 id="decisionHeading">Record decision</h2><p id="decisionRequest" class="decision-request"></p><label for="decisionNote">Optional note (visible to connected assistants)</label><textarea id="decisionNote" maxlength="500" placeholder="Limits or explanation"></textarea><label for="decisionKey">Approval key</label><input id="decisionKey" type="password" maxlength="256" autocomplete="off" placeholder="Separate approval key"><p class="hint">Your decision applies only to the request shown. It does not automatically execute anything or override an assistant’s permissions.</p><p id="decisionFeedback" class="hint" role="status"></p><div class="formactions"><button class="btn secondary" id="decisionCancel" type="button">Cancel</button><button class="btn" id="decisionConfirm" type="submit">Record decision</button></div></form></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
 <script>
@@ -284,19 +287,20 @@ function renderRecent(){
  for(let i=Math.max(ordered.length,1);i<3;i++)rows.append(el('div','recent-row empty-recent','—'));
 }
 const RELAY_ENDPOINT='https://dixie-flatline.eddiewickline.workers.dev/api/transmissions';
-let relayKey='',relayItems=[],relayBusy=false,relayGeneration=0,relayOnline=false;
+const DECISION_ENDPOINT=RELAY_ENDPOINT+'/decision';
+let relayKey='',relayItems=[],relayBusy=false,relayGeneration=0,relayOnline=false,pendingCount=0,decisionTarget=null,decisionBusy=false;
 const identityPlatforms=new Set(['Claude','Gemini','ChatGPT']);
 const readRelayIds=key=>{try{const a=JSON.parse(localStorage.getItem(key)||'[]');return new Set(Array.isArray(a)?a.filter(i=>typeof i==='string').slice(-250):[])}catch{return new Set()}};
-const readIds=readRelayIds('ghostDeck.relay.read.v1'),reviewedIds=readRelayIds('ghostDeck.relay.reviewed.v1');
+const readIds=readRelayIds('ghostDeck.relay.read.v1');
 function rememberRelayIds(key,set){try{localStorage.setItem(key,JSON.stringify([...set].slice(-250)))}catch{}}
 function relaySender(item){return identityPlatforms.has(item.platform)?item.platform+(item.callsign?' · '+item.callsign+' (callsign)':''):item.sender+' (unverified)'}
 function updateRelayLamps(){
  const machine=$('pingDeck').closest('.console-machine');
  const unread=relayOnline&&relayItems.some(i=>!readIds.has(i.id));
- const decision=relayOnline&&relayItems.some(i=>i.kind==='decision'&&!reviewedIds.has(i.id));
+ const decision=relayOnline&&pendingCount>0;
  machine.dataset.relayOnline=String(relayOnline);machine.dataset.relayUnread=String(unread);machine.dataset.relayDecision=String(decision);
  $('relayMarkRead').hidden=!unread;
- $('pingDeck').setAttribute('aria-label','Ping Dixie; '+(relayOnline?'online':'offline or locked')+(unread?', unread transmissions':'')+(decision?', decision awaiting review':''));
+ $('pingDeck').setAttribute('aria-label','Ping Dixie; '+(relayOnline?'online':'offline or locked')+(unread?', unread transmissions':'')+(decision?', decision awaiting your answer':''));
 }
 function relayState(title,status){
  $('relayTitle').textContent=title;$('relayStatus').textContent=status;
@@ -309,15 +313,25 @@ function renderRelayInbox(){
   const article=el('article','relay-message');
   article.append(el('h3','',item.title),el('small','',relaySender(item)+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()),el('p','',item.message));
   if(item.kind==='decision'){
-   if(reviewedIds.has(item.id))article.append(el('small','','Decision reviewed on this device'));
-   else {const review=el('button','btn secondary','Mark reviewed (not approval)');review.type='button';review.addEventListener('click',()=>{reviewedIds.add(item.id);readIds.add(item.id);rememberRelayIds('ghostDeck.relay.reviewed.v1',reviewedIds);rememberRelayIds('ghostDeck.relay.read.v1',readIds);renderRelayInbox()});article.append(review)}
+   const status=['approved','denied'].includes(item.status)?item.status:'pending';
+   article.append(el('strong','decision-state '+status,status.toUpperCase()));
+   if(status==='pending'){
+    if(item.status==='pending'&&relayOnline){
+     const actions=el('div','decision-actions');
+     for(const [label,value] of [['Approve','approved'],['Deny','denied']]){const button=el('button','btn secondary',label);button.type='button';button.addEventListener('click',()=>openDecision(item,value));actions.append(button)}
+     article.append(actions);
+    }else article.append(el('small','','Refresh the relay before recording a decision.'));
+   }else{
+    if(Number.isFinite(item.decidedAt))article.append(el('small','','Recorded '+new Date(item.decidedAt).toLocaleString()));
+    if(item.note)article.append(el('p','decision-note',item.note));
+   }
   }
   list.append(article);
  }
  updateRelayLamps();
 }
 function clearRelay(){
- relayGeneration++;relayKey='';relayItems=[];relayOnline=false;$('relayKeyInput').value='';
+ relayGeneration++;relayKey='';relayItems=[];relayOnline=false;pendingCount=0;closeDecision();$('relayKeyInput').value='';
  relayState('RELAY STANDBY','Unlock relay to check');$('relayFeedback').textContent='Relay locked.';renderRelayInbox();
 }
 function openRelay(){
@@ -325,7 +339,7 @@ function openRelay(){
  renderRelayInbox();if(relayKey)pingRelay();
 }
 async function pingRelay(){
- if(!relayKey||relayBusy)return;
+ if(!relayKey||relayBusy||$('decisionDialog').open||decisionBusy)return;
  const key=relayKey,generation=relayGeneration;relayBusy=true;
  $('relayRefresh').disabled=true;
  const machine=$('pingDeck').closest('.console-machine');machine.classList.add('pinging');
@@ -340,9 +354,12 @@ async function pingRelay(){
   const payload=await response.json();
   if(generation!==relayGeneration)return;
   if(!Array.isArray(payload.items))throw Error('Unexpected relay response.');
-  relayItems=payload.items.slice(0,50).filter(i=>i&&typeof i.id==='string'&&typeof i.title==='string'&&typeof i.sender==='string'&&typeof i.message==='string'&&Number.isFinite(i.createdAt));
+  const valid=i=>i&&typeof i.id==='string'&&typeof i.title==='string'&&typeof i.sender==='string'&&typeof i.message==='string'&&Number.isFinite(i.createdAt);
+  const recent=payload.items.slice(0,50).filter(valid),pending=Array.isArray(payload.pendingDecisions)?payload.pendingDecisions.slice(0,50).filter(valid):[];
+  relayItems=[...new Map([...recent,...pending].map(i=>[i.id,i])).values()].sort((a,b)=>b.createdAt-a.createdAt);
+  pendingCount=Number.isSafeInteger(payload.pendingCount)&&payload.pendingCount>=0?payload.pendingCount:recent.filter(i=>i.kind==='decision'&&!['approved','denied'].includes(i.status)).length;
   relayOnline=true;renderRelayInbox();
-  $('relayFeedback').textContent='Dixie online · '+relayItems.length+' recent transmission'+(relayItems.length===1?'':'s');
+  $('relayFeedback').textContent='Dixie online · '+relayItems.length+' transmission'+(relayItems.length===1?'':'s')+' · '+pendingCount+' pending decision'+(pendingCount===1?'':'s');
   const newest=relayItems[0];
   relayState(newest?(identityPlatforms.has(newest.platform)?newest.platform+(newest.callsign?' / '+newest.callsign:''):newest.sender+' ?'):'RELAY ONLINE',newest?newest.title:'No transmissions yet');
  }catch(e){
@@ -352,6 +369,45 @@ async function pingRelay(){
   $('relayFeedback').textContent=message;relayState('RELAY UNAVAILABLE',message);
  }finally{clearTimeout(timeout);relayBusy=false;$('relayRefresh').disabled=false;machine.classList.remove('pinging')}
 }
+function closeDecision(){
+ decisionTarget=null;$('decisionKey').value='';$('decisionNote').value='';$('decisionFeedback').textContent='';
+ if($('decisionDialog').open)$('decisionDialog').close();
+}
+function openDecision(item,status){
+ if(!relayOnline||decisionBusy||relayBusy||item.status!=='pending')return;
+ decisionTarget={id:item.id,status};
+ $('decisionHeading').textContent=status==='approved'?'Approve this request?':'Deny this request?';
+ $('decisionRequest').textContent=relaySender(item)+' — '+item.title+'\n\n'+item.message;
+ $('decisionKey').value='';$('decisionNote').value='';$('decisionFeedback').textContent='';
+ $('decisionConfirm').textContent=status==='approved'?'Confirm approval':'Confirm denial';
+ $('decisionDialog').showModal();
+}
+$('decisionCancel').addEventListener('click',()=>{if(!decisionBusy)closeDecision()});
+$('decisionDialog').addEventListener('cancel',e=>{if(decisionBusy)e.preventDefault();else closeDecision()});
+$('decisionForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(decisionBusy||!decisionTarget||!relayKey)return;
+ const key=$('decisionKey').value.trim(),target={...decisionTarget},note=$('decisionNote').value.trim(),generation=relayGeneration;
+ $('decisionKey').value='';
+ if(key.length<32||key.length>256){$('decisionFeedback').textContent='Enter the separate approval key (32–256 characters).';return}
+ decisionBusy=true;$('decisionConfirm').disabled=true;$('decisionCancel').disabled=true;
+ $('decisionFeedback').textContent='Recording your decision…';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ let refresh=false,notice='';
+ try{
+  const res=await fetch(DECISION_ENDPOINT,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({...target,note}),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(generation!==relayGeneration)return;
+  if(res.status===401)throw Error('Approval key rejected. Check your separate approval key.');
+  if(res.status===503)throw Error('Approval service unavailable or approval key not configured. Ping before retrying.');
+  if(res.status===404||res.status===409){refresh=true;notice='Request was not pending. Refreshing the recorded status.';closeDecision();return}
+  if(!res.ok)throw Error('Decision could not be confirmed. Cancel and ping before retrying.');
+  const data=await res.json();
+  if(data.item?.id!==target.id||data.item?.status!==target.status)throw Error('Unexpected response. Cancel and ping before retrying.');
+  relayItems=relayItems.map(i=>i.id===target.id?data.item:i);pendingCount=Math.max(0,pendingCount-1);
+  readIds.add(target.id);rememberRelayIds('ghostDeck.relay.read.v1',readIds);
+  refresh=true;notice='Decision recorded: '+target.status+'.';closeDecision();renderRelayInbox();
+ }catch(err){if(generation===relayGeneration)$('decisionFeedback').textContent=err.name==='AbortError'?'Result unknown. Cancel and ping to check before retrying.':err.message}
+ finally{clearTimeout(timeout);decisionBusy=false;$('decisionConfirm').disabled=false;$('decisionCancel').disabled=false;if(refresh&&generation===relayGeneration){await pingRelay();$('relayFeedback').textContent=notice+' '+$('relayFeedback').textContent}}
+});
 $('pingDeck').addEventListener('click',openRelay);
 $('relayForm').addEventListener('submit',e=>{
  e.preventDefault();
