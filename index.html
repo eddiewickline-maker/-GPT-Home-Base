@@ -25,6 +25,27 @@
 @media(max-width:720px){.writer-tools{margin-bottom:13px;gap:8px}.writer-tool{padding:10px;gap:8px;min-height:64px}.writer-tool strong{font-size:16px}.writer-tool .subtle{font-size:11px}#itemDialog.note-mode{padding:16px}#itemDialog.note-mode #noteField{min-height:clamp(170px,36dvh,350px)}}
 </style>
 <link rel="stylesheet" href="deck.css?v=13">
+
+<style id="ghost-phosphor-refinement">
+/* Worn CRT phosphor: local visual overrides only. */
+body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;background-image:repeating-linear-gradient(0deg,transparent 0 2px,#06110b 2px 3px,transparent 3px 5px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23g)'/%3E%3C/svg%3E");background-size:auto,128px 128px;mix-blend-mode:multiply;opacity:.18}
+.brand,.header-link,.head .btn,.primary-nav .navitem,.rail .navitem,.writer-tool strong,.writer-tool .roomicon,.sectionheader h3,.entry-title,.note-title,.btn{text-shadow:.55px 0 #8af6ac66,-.45px .3px #1c503b,0 0 5px #6bfa9360}
+.phantom-field{display:block}
+.phantom-signal{position:absolute;left:3%;top:23%;width:94%;height:54%;overflow:visible;pointer-events:none;z-index:0;opacity:.85;animation:signal-breathe 6.5s ease-in-out infinite}
+.phantom-signal polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.signal-echo{stroke:#3cfe75;stroke-width:3;opacity:.34;filter:blur(1.6px)}
+.signal-trace{stroke:#86ff9e;stroke-width:1.1;filter:drop-shadow(0 0 3px #57f984)}
+.phantom-link{z-index:1;width:auto;height:91%;max-height:100%;aspect-ratio:100/164;left:44%;top:4%;animation:ghost-drift 34s ease-in-out infinite;filter:drop-shadow(0 0 2px #79ff9f) drop-shadow(0 0 9px #3bf96b88)}
+.phantom-link svg{width:100%;height:100%;overflow:visible}
+.phantom-body{fill:#91eeb0;stroke:#17442a;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
+.phantom-eye,.phantom-fold-shadow{fill:#092e1b}
+.phantom-fold{fill:none;stroke:#1b5b36;stroke-width:1.7;stroke-linecap:round}
+.phantom-app svg,.phantom-link svg{mask-image:repeating-linear-gradient(0deg,#000 0 2px,#0009 2px 3px,#000e 3px 5px);-webkit-mask-image:repeating-linear-gradient(0deg,#000 0 2px,#0009 2px 3px,#000e 3px 5px)}
+.phantom-static{opacity:.45}
+@keyframes ghost-drift{0%,100%{left:44%;top:4%;opacity:.96}24%{left:53%;top:5%;opacity:.83}51%{left:43%;top:1%;opacity:1}76%{left:31%;top:7%;opacity:.88}}
+@keyframes signal-breathe{0%,100%{opacity:.86}48%{opacity:.53}70%{opacity:.95}}
+@media(prefers-reduced-motion:reduce){.phantom-link,.phantom-signal{animation:none}.phantom-link{left:44%;top:4%;opacity:1}.phantom-signal{opacity:.82}}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -40,8 +61,15 @@
 <div class="console-glass phantom-screen" aria-label="Daily tools terminal">
 <div class="phantom-static" aria-hidden="true"></div>
 <div class="phantom-field">
+<svg class="phantom-signal" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline class="signal-echo" points="0,29.5 2,31.0 4,30.5 6,32.0 8,30.6 10,29.7 12,29.4 14,27.8 16,30.5 18,29.1 20,28.5 22,30.3 24,27.9 26,32.4 28,29.0 30,27.6 32,32.3 34,30.5 36,31.0 38,32.0 40,32.4 42,32.7 44,28.4 46,32.0 48,30.0 50,31.4 52,30.0 54,29.5 56,32.6 58,27.4 60,27.0 62,27.3 64,39.2 66,32.1 68,27.3 70,31.5 72,29.1 74,31.1 76,26.6 78,26.8 80,31.9 82,30.0 84,31.6 86,31.4 88,30.1 90,32.5 92,26.2 94,22.1 96,28.4 98,32.3 100,30.6 102,27.8 104,32.2 106,27.8 108,29.4 110,29.2 112,25.3 114,31.4 116,27.1 118,34.5 120,28.7 122,31.0 124,35.1 126,20.2 128,30.3 130,25.9 132,29.0 134,30.1 136,31.9 138,26.2 140,29.3 142,31.2 144,50.9 146,25.0 148,35.6 150,32.6 152,25.2 154,12.9 156,26.0 158,34.5 160,31.4 162,25.5 164,28.5 166,9.2 168,24.1 170,28.1 172,27.2 174,34.1 176,32.8 178,33.1 180,26.6 182,14.2 184,30.7 186,26.1 188,32.3 190,35.1 192,25.4 194,29.2 196,29.0 198,28.0 200,24.9 202,28.9 204,27.1 206,18.4 208,32.6 210,31.6 212,28.0 214,27.1 216,28.0 218,34.1 220,25.9 222,30.3 224,30.3 226,28.5 228,29.8 230,32.6 232,32.4 234,31.2 236,29.5 238,28.6 240,31.3 242,21.8 244,30.2 246,32.5 248,31.6 250,32.9 252,33.1 254,27.8 256,33.1 258,31.4 260,29.5 262,26.9 264,30.0 266,28.5 268,31.3 270,30.6 272,28.6 274,30.8 276,32.5 278,27.5 280,30.5 282,27.4 284,28.8 286,32.2 288,27.8 290,28.7 292,31.0 294,28.7 296,31.1 298,28.3 300,29.5 302,28.5 304,31.0 306,29.9 308,28.5 310,30.2 312,28.6 314,32.2 316,30.8 318,31.8 320,30.4"/><polyline class="signal-trace" points="0,29.5 2,31.0 4,30.5 6,32.0 8,30.6 10,29.7 12,29.4 14,27.8 16,30.5 18,29.1 20,28.5 22,30.3 24,27.9 26,32.4 28,29.0 30,27.6 32,32.3 34,30.5 36,31.0 38,32.0 40,32.4 42,32.7 44,28.4 46,32.0 48,30.0 50,31.4 52,30.0 54,29.5 56,32.6 58,27.4 60,27.0 62,27.3 64,39.2 66,32.1 68,27.3 70,31.5 72,29.1 74,31.1 76,26.6 78,26.8 80,31.9 82,30.0 84,31.6 86,31.4 88,30.1 90,32.5 92,26.2 94,22.1 96,28.4 98,32.3 100,30.6 102,27.8 104,32.2 106,27.8 108,29.4 110,29.2 112,25.3 114,31.4 116,27.1 118,34.5 120,28.7 122,31.0 124,35.1 126,20.2 128,30.3 130,25.9 132,29.0 134,30.1 136,31.9 138,26.2 140,29.3 142,31.2 144,50.9 146,25.0 148,35.6 150,32.6 152,25.2 154,12.9 156,26.0 158,34.5 160,31.4 162,25.5 164,28.5 166,9.2 168,24.1 170,28.1 172,27.2 174,34.1 176,32.8 178,33.1 180,26.6 182,14.2 184,30.7 186,26.1 188,32.3 190,35.1 192,25.4 194,29.2 196,29.0 198,28.0 200,24.9 202,28.9 204,27.1 206,18.4 208,32.6 210,31.6 212,28.0 214,27.1 216,28.0 218,34.1 220,25.9 222,30.3 224,30.3 226,28.5 228,29.8 230,32.6 232,32.4 234,31.2 236,29.5 238,28.6 240,31.3 242,21.8 244,30.2 246,32.5 248,31.6 250,32.9 252,33.1 254,27.8 256,33.1 258,31.4 260,29.5 262,26.9 264,30.0 266,28.5 268,31.3 270,30.6 272,28.6 274,30.8 276,32.5 278,27.5 280,30.5 282,27.4 284,28.8 286,32.2 288,27.8 290,28.7 292,31.0 294,28.7 296,31.1 298,28.3 300,29.5 302,28.5 304,31.0 306,29.9 308,28.5 310,30.2 312,28.6 314,32.2 316,30.8 318,31.8 320,30.4"/></svg>
 <a id="consoleGhost" class="phantom-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open a new ChatGPT conversation" title="Open ChatGPT">
-<svg viewBox="0 0 100 112" aria-hidden="true" focusable="false"><path class="phantom-body" d="M50 5C31 5 26 22 24 40C22 53 17 58 9 55C0 52 0 70 8 75Q12 68 15 66C9 81 18 94 28 96L30 77Q30 104 43 106L45 86Q48 112 60 105Q70 102 65 84L71 100Q85 91 82 73Q88 82 93 74C100 61 92 52 84 56C73 60 77 38 73 24C69 11 61 5 50 5Z"/><ellipse class="phantom-eye" cx="43" cy="31" rx="5" ry="9" transform="rotate(7 43 31)"/><ellipse class="phantom-eye" cx="57" cy="31" rx="5" ry="9" transform="rotate(-7 57 31)"/><path class="phantom-fold" d="M27 94Q34 81 32 65M72 98Q65 82 67 66M15 66Q19 61 23 66M82 73Q81 63 77 64"/></svg>
+<svg viewBox="0 0 100 164" aria-hidden="true" focusable="false">
+<path class="phantom-body" d="M50 4C37 4 31 15 28 33C25 47 25 57 18 60C13 62 9 56 4 65C-1 73 2 83 7 82Q7 75 10 73Q7 89 14 120C17 135 26 145 34 146C38 154 43 160 50 160C57 160 62 154 66 146C77 143 84 133 86 117Q92 90 90 73Q94 76 94 82C101 83 103 70 95 62C89 55 85 61 80 60C72 58 74 42 70 27C66 12 59 4 50 4Z"/>
+<path class="phantom-fold-shadow" d="M10 73Q13 67 15 75L18 69Q20 90 17 109L13 117Q14 94 10 82ZM90 73Q87 67 85 75L82 69Q80 90 83 109L87 117Q86 94 90 82ZM20 128Q27 113 29 82Q28 120 36 148L31 144Q22 142 20 128ZM80 128Q73 113 71 82Q72 120 64 148L69 144Q78 142 80 128ZM37 150Q38 127 43 103Q39 134 43 155L40 153ZM63 150Q62 127 57 103Q61 134 57 155L60 153Z"/>
+<ellipse class="phantom-eye" cx="43" cy="30" rx="3.8" ry="8.3" transform="rotate(9 43 30)"/>
+<ellipse class="phantom-eye" cx="57" cy="30" rx="3.8" ry="8.3" transform="rotate(-9 57 30)"/>
+<path class="phantom-fold" d="M18 73Q20 63 24 66M82 73Q80 63 76 66M70 37Q72 52 71 65"/>
+</svg>
 </a>
 </div>
 <nav class="console-apps phantom-apps" aria-label="Daily apps">
