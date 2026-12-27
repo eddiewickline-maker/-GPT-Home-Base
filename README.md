@@ -13,3 +13,7 @@ To test locally: serve the repository with `python -m http.server 8000`, then op
 
 Regression tests: `node --test tests/project-links.test.cjs`.
 
+
+## Ghost Deck visual release
+
+The Ghost Deck theme uses the approved illustrated triptych, green CRT, amber and teal controls, and a pixel-ghost launcher icon. It retains the same GitHub Pages path, manifest ID, service-worker scope, and home-base.chatgpt.v1 local-storage key. Existing collections are not migrated or replaced by the theme. Spaces appear in a single list below the writing shortcuts on mobile and beside the entries on wider screens.

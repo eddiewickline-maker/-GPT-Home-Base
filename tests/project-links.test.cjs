@@ -90,3 +90,16 @@ test('note toolbar wraps a selected range without destroying other text',()=>{
  f.setRangeText=(s,a,z)=>{f.value=f.value.slice(0,a)+s+f.value.slice(z)};f.focus=()=>{};f.setSelectionRange=(a,z)=>{f.selectionStart=a;f.selectionEnd=z};
  b.get('formatItalic').onclick();assert.equal(f.value,'A *quiet* thought');assert.equal(f.value.slice(f.selectionStart,f.selectionEnd),'quiet');
 });
+
+test('Ghost Deck preserves the manifest identity and storage key, and separates workspace views from spaces',()=>{
+ const b=boot();
+ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../manifest.webmanifest'),'utf8'));
+ assert.equal(manifest.id,'./');assert.equal(manifest.start_url,'./');assert.equal(manifest.scope,'./');
+ assert.equal(b.run('KEY'),'home-base.chatgpt.v1');
+ assert.equal(b.get('primaryNav').children.length,3);
+ assert.equal(b.get('nav').children.length,6);
+ assert.match(html,/assets\/deck-triptych\.webp/);
+ for(const icon of manifest.icons)assert.ok(fs.existsSync(path.join(__dirname,'..',icon.src)));
+ const sw=fs.readFileSync(path.join(__dirname,'../sw.js'),'utf8');
+ for(const match of sw.matchAll(/'\.\/(assets\/[^']+|deck\.css)'/g))assert.ok(fs.existsSync(path.join(__dirname,'..',match[1])));
+});
