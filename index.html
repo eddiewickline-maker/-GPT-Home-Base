@@ -681,7 +681,7 @@ body::after{display:none}
 <section id="voicePanel" aria-label="Voice note" hidden>
  <div class="vn-scope"><canvas aria-hidden="true"></canvas><div id="vnGhost" aria-hidden="true"></div></div>
  <div role="status" id="vnStatus"></div>
- <div class="vn-controls call-controls"><time id="countdown">02:00</time><button type="button" id="disconnect">End call</button></div>
+ <div class="vn-controls call-controls"><time id="countdown">02:00</time><button type="button" id="talkKey" hidden>Talk</button><button type="button" id="disconnect">End call</button></div>
  <textarea id="vnText" aria-label="Edit voice note" placeholder="Type or use the keyboard mic…" autocomplete="off" autocapitalize="sentences"></textarea>
  <div class="vn-controls">
   <button type="button" id="vnCancel">Discard</button>
@@ -733,7 +733,9 @@ body::after{display:none}
 <dialog id="liveDialog" aria-labelledby="liveTitle"><form id="liveForm">
 <h2 id="liveTitle">Dixie · Live voice</h2>
 <p>Talk to an AI voice through OpenAI. Audio goes through Dixie. This call has no access to your chats or inbox.</p>
-<p>Uses your shared API balance. Up to 2 minutes, 30 seconds idle, two starts per UTC day. Estimated voice budget of 10¢ per call. Leave the deck to disconnect.</p>
+<p>Uses your shared API balance. Up to 2 minutes, 30 seconds idle, two calls per UTC day. Estimated voice budget of 10¢ per call. Leave the deck to disconnect.</p>
+<label for="talkMode">Microphone</label>
+<select id="talkMode"><option value="auto">Hands-free · speak after connecting</option><option value="manual" disabled>Tap to talk · tap Send when finished</option></select>
 <label for="liveDecision">Dixie decision key</label>
 <input type="password" id="liveDecision" minlength="32" maxlength="256" required autocomplete="off" placeholder="Never enter an OpenAI key" pattern="(?!sk-).*">
 <p role="status" id="liveNotice"></p>
@@ -1517,7 +1519,18 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
  const radio=byId('radio'),confirmLive=byId('liveDialog'),pin=byId('liveDecision');
  const endpoint='https://dixie-flatline.eddiewickline.workers.dev/api/voice';
  let call=null;
- const reasons={denied:'Check the Dixie decision key',time:'Two-minute limit',idle:'Line idle',limit:'Wait 140s · two calls per UTC day',budget:'Trial allowance reached',quota:'Check API balance or rate limit',provider:'Check voice model access',offline:'Voice connection lost',timeout:'Connection timed out',mic:'Check microphone permission',audio:'Audio unavailable · try Chrome',off:'Disconnected'};
+ const talk=byId('talkKey'),mode=byId('talkMode');
+ talk.onclick=()=>{
+  const s=call;
+  if(!s?.manual||!s.ready||s.waiting||s.sources.size||s.socket.readyState!==1)return;
+  if(s.recording){
+   if(s.frames<7)return;
+   s.recording=false;s.waiting=true;s.socket.send('commit');
+  }else{
+   s.recording=true;s.lastSignal=performance.now();s.frames=0;s.receiving=false;
+  }
+ };
+ const reasons={daily:'Daily limit reached · resets at midnight UTC',occupied:'Previous call still open · retry shortly',rate:'Audio stream too fast',format:'Audio format error',denied:'Check the Dixie decision key',time:'Two-minute limit',idle:'Line idle',limit:'Wait 140s · two calls per UTC day',budget:'Trial allowance reached',quota:'Check API balance or rate limit',provider:'Check voice model access',offline:'Voice connection lost',timeout:'Connection timed out',mic:'Check microphone permission',audio:'Audio unavailable · try Chrome',off:'Disconnected'};
  function hangup(reason){
   const s=call;if(!s)return;
   call=null;clearInterval(s.timer);cancelAnimationFrame(s.frame);
@@ -1528,6 +1541,7 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
   byId('vnGhost').style.filter='';
   panel.classList.remove('live');panel.hidden=true;glass.inert=false;glass.removeAttribute('aria-hidden');
   if(reason!=='off'&&!document.hidden){
+   if(reason==='daily')byId('liveStart').disabled=true;
    byId('liveNotice').textContent=reasons[reason]||reasons.off;
    confirmLive.showModal();
   }
@@ -1556,15 +1570,24 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
   let peak=0;
   for(const x of s.samples)peak=Math.max(peak,Math.abs(x-128));
   if(!reduce.matches)byId('vnGhost').style.filter='brightness('+(.82+Math.min(1.6,peak/35))+') drop-shadow(0 0 '+(6+Math.min(15,peak/3))+'px #47ffa6)';
-  const label=talking?'DIXIE  ▸  TX':'DIXIE  ◂  LISTENING';
+  const quiet=performance.now()-s.lastSignal>3000;
+  const label=talking?'DIXIE  ▸  SPEAKING':s.waiting?'DIXIE · THINKING':
+   s.manual&&!s.recording?(s.retry||'Tap TALK to speak'):
+   s.detected?'SPEECH DETECTED':quiet?'No mic signal · check input':
+   s.manual?(s.receiving?'Receiving · tap SEND':'Opening mic…'):'DIXIE · LISTENING';
+  if(s.manual){
+   talk.disabled=!!(talking||s.waiting||(s.recording&&s.frames<7));
+   const title=s.recording?'Send':'Talk';
+   if(talk.textContent!==title)talk.textContent=title;
+  }
   if(byId('vnStatus').textContent!==label)notice(label);
   s.frame=requestAnimationFrame(()=>scope(s));
  }
  async function dial(){
   if(call||!panel.hidden||document.hidden)return;
   let key=pin.value.trim();pin.value='';confirmLive.close();
-  const s=call={sources:new Set(),next:0,first:0,samples:new Uint8Array(512)};
-  radio.setAttribute('aria-pressed','true');mic.disabled=true;
+  const s=call={manual:mode.value==='manual',sources:new Set(),next:0,first:0,samples:new Uint8Array(512)};
+  talk.hidden=!s.manual;talk.disabled=true;radio.setAttribute('aria-pressed','true');mic.disabled=true;
   glass.inert=true;glass.setAttribute('aria-hidden','true');panel.classList.add('live');panel.hidden=false;
   notice('Opening channel…');byId('countdown').textContent='02:00';draw();
   let until=performance.now()+30000;
@@ -1588,9 +1611,9 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
    failure='audio';
    s.input=a.createAnalyser();s.out=a.createAnalyser();s.out.connect(a.destination);
    s.capture=new AudioWorkletNode(a,'deck-capture');
-   s.capture.port.onmessage=()=>{};a.createMediaStreamSource(stream).connect(s.input);s.input.connect(s.capture);s.capture.connect(a.destination);
+   s.capture.port.onmessage=()=>{};s.source=a.createMediaStreamSource(stream);s.source.connect(s.input);s.input.connect(s.capture);s.capture.connect(a.destination);
    failure='offline';
-   const socket=s.socket=new WebSocket(endpoint.replace('https:','wss:'));
+   const socket=s.socket=new WebSocket(endpoint.replace('https:','wss:')+(s.manual?'?mode=manual':''));
    socket.onopen=()=>{if(call===s)socket.send(key);key=''};
    socket.onclose=e=>{if(call===s)hangup(e.reason||'offline')};
    socket.onerror=()=>{if(call===s)hangup('offline')};
@@ -1598,14 +1621,23 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
     if(call!==s)return;
     try{
      if(data==='ready'){
-      until=performance.now()+120000;s.ready=true;scope(s);
+      until=performance.now()+120000;s.ready=true;s.lastSignal=performance.now();scope(s);
       s.capture.port.onmessage=({data})=>{
        if(call!==s||socket.readyState!==1)return;
+       if(s.manual&&!s.recording)return;
+       if(s.manual)s.frames++;
+       const pcm=new Int16Array(data);
+       if(pcm.some(x=>Math.abs(x)>200))s.lastSignal=performance.now();
        if(socket.bufferedAmount>96000)return hangup('offline');
        socket.send(data);
       };
      }else if(data==='interrupt'){
+      s.detected=true;s.waiting=false;
       const heard=stopPlayback(s);socket.send('heard '+heard);
+     }else if(data==='receiving'){s.receiving=true;s.retry=''}
+     else if(data==='short'||data==='silent'){s.retry=data==='short'?'Too short · tap Talk again':'No signal · check mic and retry';s.waiting=false}
+     else if(data==='thinking'){s.detected=false;s.waiting=true}
+     else if(data==='done'){s.waiting=false;s.lastSignal=performance.now();
      }else if(data.startsWith('audio '))play(s,data.slice(6));
     }catch{hangup('audio')}
    };
@@ -1619,7 +1651,10 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
   try{
    const r=await fetch(endpoint,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)});
    if(r.status!==204)throw Error();
-   byId('liveNotice').textContent='Channel ready';start.disabled=false;
+   const v2=r.headers.get('X-Dixie-Voice')==='2';
+   mode.options[1].disabled=!v2;
+   if(!v2)mode.value='auto';
+   byId('liveNotice').textContent=v2?'Channel ready · you speak first':'Original voice relay · update pending';start.disabled=false;
   }catch{byId('liveNotice').textContent='Voice relay offline · MIC still works'}
  };
  confirmLive.onclose=()=>{pin.value=''};
