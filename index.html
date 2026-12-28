@@ -620,6 +620,8 @@ body::after{display:none}
 #voiceInfo #vnStart{grid-column:1/-1}
 #voiceInfo .formactions .btn{min-width:0;margin:0}
 #voicePanel .vn-controls :is(button,a){touch-action:manipulation}
+#vnKeyboard:not([hidden]) ~ #vnSend:disabled{display:none}
+#vnKeyboard{color:#f2d594}
 #voiceSwitch[aria-pressed=true]::before{background-position:77.55% 90.1%}
 </style>
 </head>
@@ -665,6 +667,7 @@ body::after{display:none}
  <textarea id="vnText" aria-label="Edit voice note" placeholder="Type or use the keyboard mic…" autocomplete="off" autocapitalize="sentences"></textarea>
  <div class="vn-controls">
   <button type="button" id="vnCancel">Discard</button>
+  <button type="button" id="vnKeyboard" hidden>Keyboard</button>
   <button type="button" id="vnSend">Transmit ›</button>
   <a id="vnOpen" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>Open ChatGPT ›</a>
  </div>
@@ -712,7 +715,7 @@ body::after{display:none}
 <dialog id="voiceInfo" aria-labelledby="vnHeading">
  <h2 id="vnHeading">Voice note</h2>
  <p>Your browser may send audio to its speech service for transcription. Ghost Deck doesn’t save recordings or send your note to Dixie.</p>
- <p>Flip MIC again to stop. Notes stop after 90 seconds or when you leave the deck. Review the text, then tap Transmit to copy it and open ChatGPT. Paste and send it there.</p>
+ <p>Flip MIC again to stop. On Android a pause can finish a phrase. Tap MIC again to add more. Notes stop after 90 seconds or when you leave the deck. Review the text, then tap Transmit to copy it and open ChatGPT. Paste and send it there.</p>
  <div class="formactions"><button class="btn secondary" type="button" id="vnBack">Cancel</button><button class="btn secondary" type="button" id="vnManual">Type</button><button class="btn" type="button" id="vnStart">Start mic</button></div>
 </dialog>
 <dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Use your Dixie relay key. Decisions still require a separate key. Only the platform is verified on new messages.</p><p class="hint">Recent Connections shows up to three private chat links from Dixie. Claude can also read this inbox. Shared links (/share/) are ignored.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"><label style="display:flex;align-items:center;gap:8px"><input id="keepRelay" type="checkbox" style="width:20px;height:20px;flex:none;accent-color:#57eb99">Keep unlocked on this device</label><p class="hint">Anyone using this browser can read the unlocked inbox. Other apps on eddiewickline-maker.github.io could access the saved key. Lock forgets it.</p></div><p class="hint" role="status" id="relayStorage"></p><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button> <button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
@@ -1233,10 +1236,16 @@ render();restoreRelay();if(storageError)notify('Saved data could not be read. Ba
  const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
  const notice=text=>byId('vnStatus').textContent=text;
+ // Android speech services can compete with a separate Web Audio capture.
+ // Use the recognizer's own microphone and drive the scope from speech events.
+ const android=navigator.userAgentData?.platform==='Android'||/Android/i.test(navigator.userAgent);
  let active=null,copying=false;
+ const keyboard=byId('vnKeyboard');
+ keyboard.onclick=()=>{draft.focus();notice('Tap the mic on your keyboard')};
  function controls(){
   mic.setAttribute('aria-pressed',String(!!active));
   mic.setAttribute('aria-label',active?'Stop voice note':draft.value?'Continue voice note':'Start voice note');
+  keyboard.hidden=!!active||copying||!!draft.value.trim();
   draft.readOnly=!!active||copying;
   panel.classList.toggle('review',!active);
   send.disabled=copying||(!active&&!draft.value.trim());
@@ -1280,14 +1289,16 @@ render();restoreRelay();if(storageError)notify('Saved data could not be read. Ba
   active=null;release(s);
   try{s.rec?.abort()}catch{}
   controls();draw();
-  notice(message||(draft.value.trim()?'Review · copy & open ChatGPT':'No speech · tap MIC to retry'));
+  notice(message||(s.words?'Review · copy & open ChatGPT':s.heard?'No text · try keyboard mic':'No speech · try keyboard mic'));
  }
  function stop(){
   const s=active;if(!s||s.stopping)return;
   if(!s.started){finish(s);return}
   s.stopping=true;notice('Finishing…');
   clearTimeout(s.limit);clearTimeout(s.wait);
-  s.wait=setTimeout(()=>finish(s),1800);
+  // stop() requests final results asynchronously. Retain the recognizer until
+  // it disconnects, with a watchdog for stalled services.
+  s.wait=setTimeout(()=>finish(s,s.words?undefined:'No result · try keyboard mic'),10000);
   try{s.rec.stop()}catch{finish(s)}
   releaseMeter(s);draw();
  }
@@ -1306,6 +1317,21 @@ render();restoreRelay();if(storageError)notify('Saved data could not be read. Ba
   }
   loop();
  }
+ function speechScope(s){
+  if(s.stream||reduce.matches||!ctx)return;
+  const samples=new Uint8Array(257);
+  function frame(t){
+   if(s!==active||s.stopping)return;
+   const talking=s.speaking||t<s.pulse;
+   if(!talking){draw();s.frame=0;return}
+   for(let i=0;i<samples.length;i++){
+    const x=(i-128)/128;
+    samples[i]=128+18*(1-x*x)*Math.sin(i*.54+t*.009)*Math.cos(i*.095-t*.004);
+   }
+   draw(samples);s.frame=requestAnimationFrame(frame);
+  }
+  if(!s.frame)s.frame=requestAnimationFrame(frame);
+ }
  async function begin(){
   if(active||copying||document.hidden)return;
   if(!Recognition){show();notice('Use your keyboard mic or type');return}
@@ -1316,34 +1342,38 @@ render();restoreRelay();if(storageError)notify('Saved data could not be read. Ba
   }catch{}
   s.wait=setTimeout(()=>finish(s,'Mic timed out · tap MIC to retry'),20000);
   try{
-   if(navigator.mediaDevices?.getUserMedia&&s.audio){
+   if(!android&&navigator.mediaDevices?.getUserMedia&&s.audio){
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
     if(s!==active){stream.getTracks().forEach(t=>t.stop());return}
     s.stream=stream;
     try{meter(s)}catch{}
    }
    const rec=s.rec=new Recognition();
-   rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+   rec.lang='en-US';rec.interimResults=true;rec.continuous=!android;
+   rec.onspeechstart=()=>{if(s===active){s.heard=true;s.speaking=true;speechScope(s)}};
+   rec.onspeechend=()=>{s.speaking=false};
    rec.onstart=()=>{
     if(active!==s){try{rec.abort()}catch{}return}
     clearTimeout(s.wait);s.started=true;
-    notice('● LISTENING · flip MIC to stop');
+    notice(android?'● LISTENING · pause to finish':'● LISTENING · flip MIC to stop');
     s.limit=setTimeout(stop,90000);
    };
    rec.onresult=event=>{
     if(s!==active)return;
-    const words=Array.from(event.results,r=>r[0].transcript.trim()).filter(Boolean);
+    const words=Array.from(event.results||[],r=>r?.[0]?.transcript?.trim()).filter(Boolean);
+    if(!words.length)return;
+    s.words=true;s.pulse=performance.now()+320;speechScope(s);
     draft.value=[s.prefix,...words].filter(Boolean).join(' ').replace(/\s+([.,!?])/g,'$1');
     draft.scrollTop=draft.scrollHeight;
    };
    rec.onerror=e=>{
-    if(s.stopping){finish(s);return}
-    const errors={'not-allowed':'Mic blocked · use keyboard mic','service-not-allowed':'Use your keyboard mic or type','network':'Speech offline · use keyboard mic','no-speech':'No speech · tap MIC to retry','audio-capture':'Mic unavailable · try keyboard mic'};
-    finish(s,errors[e.error]||'Dictation stopped · review text');
+    if(s.words){finish(s,e.error==='network'?'Speech offline · review text':'Review text · check last words');return}
+    const errors={'not-allowed':'Mic blocked · use keyboard mic','service-not-allowed':'Use your keyboard mic or type','network':'Speech offline · use keyboard mic','no-speech':'No speech · try keyboard mic','audio-capture':'Mic unavailable · try keyboard mic'};
+    finish(s,errors[e.error]||'No result · try keyboard mic');
    };
    rec.onend=()=>finish(s);
    const track=s.stream?.getAudioTracks()[0];
-   if(track){try{rec.start(track)}catch(err){if(err.name!=='TypeError')throw err;rec.start()}}
+   if(!android&&track){try{rec.start(track)}catch(err){if(err.name!=='TypeError')throw err;rec.start()}}
    else rec.start();
   }catch(err){
    finish(s,err.name==='NotAllowedError'?'Mic blocked · use keyboard mic':'Mic unavailable · use keyboard mic');
