@@ -712,7 +712,7 @@ body::after{display:none}
 <div class="deck-bus bus-footer" aria-hidden="true"><span class="bus-clip" style="--x:35%;--r:-8deg"></span><span class="bus-clip" style="--x:73%;--r:10deg"></span><span class="bus-lamp" style="--x:19%;--y:47%;--led:#f7b852;--cycle:24s;--phase:-5s;--wake:850ms"></span><span class="bus-lamp steady" style="--x:84%;--y:51%;--led:#8aff91;--cycle:18s;--phase:-11s;--wake:150ms"></span><span class="bus-lamp mini dark" style="--x:89%;--y:48%;--led:#53deff;--cycle:24s;--phase:-7s;--wake:720ms"></span></div>
 </div></main>
 <div class="status" id="status" hidden role="status"></div>
-<dialog id="itemDialog"><form id="itemForm"><h2 id="itemHeading">Save an item</h2><label for="kind">Type</label><select id="kind"><option value="chat">ChatGPT conversation</option><option value="project">ChatGPT project</option><option value="link">Website / resource</option><option value="note">Note</option></select><label for="titleField">Title</label><input id="titleField" required maxlength="150" placeholder="Give it a name"><div id="urlGroup"><label for="urlField">URL</label><input id="urlField" type="url" placeholder="https://chatgpt.com/c/…"><p class="hint" id="urlHint">Copy the address from your own conversation or project. No public Share link is needed.</p></div><label for="roomField">Space</label><select id="roomField"></select><label for="tagsField">Tags</label><input id="tagsField" maxlength="300" placeholder="research, chapter, ideas"><label for="noteField">Notes</label><div class="note-toolbar" id="noteToolbar" hidden role="toolbar" aria-label="Note formatting"><button type="button" class="btn secondary" id="formatItalic" title="Italic" aria-label="Italic">I</button><button type="button" class="btn secondary" id="formatBold" title="Bold" aria-label="Bold">B</button><button type="button" class="btn secondary" id="formatHeading" title="Heading" aria-label="Heading">H</button><button type="button" class="btn secondary" id="formatBullet" aria-label="Bullet list">• List</button><button type="button" class="btn secondary" id="togglePreview" aria-pressed="false">Preview</button></div><textarea id="noteField" maxlength="12000" placeholder="Anything you want to remember"></textarea><div class="note-preview" id="notePreview" hidden aria-label="Formatted note preview"></div><div id="noteTransfer" hidden><button type="button" class="btn secondary" id="copyMarkdown">Copy Markdown</button><button type="button" class="btn secondary" id="downloadMarkdown">Download .md</button></div><p class="hint" id="noteHint" hidden>Select words, then tap a formatting button. Copy Markdown into ChatGPT or paste/import into Scriptorium. Save before closing.</p><p id="itemError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save item</button></div></form></dialog>
+<dialog id="itemDialog"><form id="itemForm"><h2 id="itemHeading">Save an item</h2><label for="kind">Type</label><select id="kind"><option value="chat">ChatGPT / Claude conversation</option><option value="project">ChatGPT project</option><option value="link">Website / resource</option><option value="note">Note</option></select><label for="titleField">Title</label><input id="titleField" required maxlength="150" placeholder="Give it a name"><div id="urlGroup"><label for="urlField">URL</label><input id="urlField" type="url" placeholder="https://chatgpt.com/c/…"><p class="hint" id="urlHint">Copy the address from your own conversation or project. No public Share link is needed.</p></div><label for="roomField">Space</label><select id="roomField"></select><label for="tagsField">Tags</label><input id="tagsField" maxlength="300" placeholder="research, chapter, ideas"><label for="noteField">Notes</label><div class="note-toolbar" id="noteToolbar" hidden role="toolbar" aria-label="Note formatting"><button type="button" class="btn secondary" id="formatItalic" title="Italic" aria-label="Italic">I</button><button type="button" class="btn secondary" id="formatBold" title="Bold" aria-label="Bold">B</button><button type="button" class="btn secondary" id="formatHeading" title="Heading" aria-label="Heading">H</button><button type="button" class="btn secondary" id="formatBullet" aria-label="Bullet list">• List</button><button type="button" class="btn secondary" id="togglePreview" aria-pressed="false">Preview</button></div><textarea id="noteField" maxlength="12000" placeholder="Anything you want to remember"></textarea><div class="note-preview" id="notePreview" hidden aria-label="Formatted note preview"></div><div id="noteTransfer" hidden><button type="button" class="btn secondary" id="copyMarkdown">Copy Markdown</button><button type="button" class="btn secondary" id="downloadMarkdown">Download .md</button></div><p class="hint" id="noteHint" hidden>Select words, then tap a formatting button. Copy Markdown into ChatGPT or paste/import into Scriptorium. Save before closing.</p><p id="itemError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save item</button></div></form></dialog>
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
@@ -743,7 +743,7 @@ function validate(v){
  const rooms=v.rooms.map(r=>{if(!r||!text(r.id,100)||!r.id||['all','favorites'].includes(r.id)||ids.has(r.id)||!text(r.name,60)||!r.name.trim()||!text(r.icon,20))throw Error('Invalid space.');ids.add(r.id);return {id:r.id,name:r.name,icon:r.icon}});
  if(!rooms.length)throw Error('Backup needs at least one space.');
  let itemIds=new Set();
- const items=v.items.map(i=>{if(!i||!text(i.id,100)||!i.id||itemIds.has(i.id)||!ids.has(i.room)||!['chat','project','link','note'].includes(i.kind)||!text(i.title,150)||!i.title.trim()||!text(i.note,12000)||!Array.isArray(i.tags)||i.tags.length>50||!i.tags.every(t=>text(t,300))||typeof i.favorite!=='boolean'||!Number.isFinite(i.created)||(i.kind!=='note'&&(!text(i.url,4096)||!validUrl(i.url)))||(i.kind==='project'&&!isProjectUrl(i.url)))throw Error('Invalid item.');itemIds.add(i.id);return {id:i.id,room:i.room,kind:inferKind(i.kind,i.url),title:i.title,note:i.note,tags:i.tags,favorite:i.favorite,created:i.created,url:i.kind==='note'?'':validUrl(i.url),...(i.kind==='note'&&i.format==='markdown'?{format:'markdown'}:{})}});
+ const items=v.items.map(i=>{if(!i||!text(i.id,100)||!i.id||itemIds.has(i.id)||!ids.has(i.room)||!['chat','project','link','note'].includes(i.kind)||!text(i.title,150)||!i.title.trim()||!text(i.note,12000)||!Array.isArray(i.tags)||i.tags.length>50||!i.tags.every(t=>text(t,300))||typeof i.favorite!=='boolean'||!Number.isFinite(i.created)||(i.kind!=='note'&&(!text(i.url,4096)||!validUrl(i.url)))||(i.kind==='project'&&!isProjectUrl(i.url)))throw Error('Invalid item.');itemIds.add(i.id);return {id:i.id,room:i.room,kind:inferKind(i.kind,i.url),title:i.title,note:i.note,tags:i.tags,favorite:i.favorite,created:i.created,...(Number.isFinite(i.sharedAt)&&i.sharedAt>0?{sharedAt:i.sharedAt}:{}),url:i.kind==='note'?'':validUrl(i.url),...(i.kind==='note'&&i.format==='markdown'?{format:'markdown'}:{})}});
  return {version:1,rooms,items};
 }
 let state, storageError=false;
@@ -817,9 +817,9 @@ $('urlField').addEventListener('change',recognizeProject);
 $('itemForm').addEventListener('submit',e=>{e.preventDefault();let kind=$('kind').value,title=$('titleField').value.trim(),url=kind==='note'?'':validUrl($('urlField').value.trim()),note=kind==='note'?$('noteField').value:$('noteField').value.trim();if(!title||(!url&&kind!=='note')){$('itemError').textContent='Please enter a title and valid HTTP or HTTPS address.';return}
  kind=inferKind(kind,url);
  if(kind==='project'&&!isProjectUrl(url)){$('itemError').textContent='Use your ChatGPT project address ending in /project.';return}
- if(kind==='chat'&&!isChatGPTUrl(url)){$('itemError').textContent='Use a ChatGPT conversation address, or choose Website / resource.';return}
+ if(kind==='chat'&&!isChatGPTUrl(url)&&!privateThread(url)){$('itemError').textContent='Use a ChatGPT or private Claude conversation address, or choose Website / resource.';return}
  if(url&&url.length>4096){$('itemError').textContent='Address is too long.';return}
- let old=state.items.find(x=>x.id===editing),item={id:old?.id||uid(),kind,title,url,note,room:$('roomField').value,tags:$('tagsField').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50),favorite:old?.favorite||false,created:old?.created||Date.now(),...(kind==='note'&&noteFormat==='markdown'?{format:'markdown'}:{})};if(change(s=>{if(old)s.items[s.items.findIndex(x=>x.id===old.id)]=item;else s.items.unshift(item)})){$('itemDialog').close();notify('Saved to Home Base')}});
+ let old=state.items.find(x=>x.id===editing),item={id:old?.id||uid(),kind,title,url,note,room:$('roomField').value,tags:$('tagsField').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,50),favorite:old?.favorite||false,created:old?.created||Date.now(),...(old?.sharedAt&&kind!=='note'?{sharedAt:old.sharedAt}:{}),...(kind==='note'&&noteFormat==='markdown'?{format:'markdown'}:{})};if(change(s=>{if(old)s.items[s.items.findIndex(x=>x.id===old.id)]=item;else s.items.unshift(item)})){$('itemDialog').close();notify('Saved to Home Base')}});
 function openRoom(id){editingRoom=id||null;let r=state.rooms.find(x=>x.id===id);$('roomHeading').textContent=r?'Edit space':'New space';$('roomName').value=r?.name||'';$('roomIcon').value=r?.icon||'📚';if(!$('roomIcon').value)$('roomIcon').value='📚';$('deleteRoom').hidden=!r;$('roomError').textContent='';$('roomDialog').showModal()}
 $('roomForm').addEventListener('submit',e=>{e.preventDefault();let name=$('roomName').value.trim();if(!name)return;if(state.rooms.some(r=>r.name.toLowerCase()===name.toLowerCase()&&r.id!==editingRoom)){$('roomError').textContent='A space with this name already exists.';return}if(change(s=>{let r=s.rooms.find(x=>x.id===editingRoom);if(r){r.name=name;r.icon=$('roomIcon').value}else s.rooms.push({id:uid(),name,icon:$('roomIcon').value})}))$('roomDialog').close()});
 $('deleteRoom').onclick=()=>{if(state.rooms.length===1){$('roomError').textContent='Keep at least one space.';return}if(state.items.some(i=>i.room===editingRoom)){$('roomError').textContent='Move saved items to another space first.';return}if(confirm('Delete this empty space?')){let previous=view;if(view===editingRoom)view='all';if(change(s=>{s.rooms=s.rooms.filter(r=>r.id!==editingRoom)}))$('roomDialog').close();else{view=previous;render()}}};
@@ -868,22 +868,87 @@ function threadLink(item,cls){
  const a=el('a',cls);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.title=item.title;
  return a;
 }
+// Chrome on Android may put the URL in text, url, or even title.
+function incomingLink(data){
+ const fields=[data.url,data.text,data.title].filter(s=>typeof s==='string');
+ const candidates=fields.flatMap(s=>s.match(/https?:\/\/[^\s<>"\u0000-\u001f]+/gi)||[]);
+ const unique=[...new Set(candidates)];
+ if(unique.length!==1||unique[0].length>4096||!validUrl(unique[0]))return null;
+ const u=new URL(unique[0]);
+ const host=u.hostname.toLowerCase().replace(/\.$/,'');
+ const thread=privateThread(u.origin+u.pathname);
+ if(['chatgpt.com','chat.openai.com','claude.ai'].includes(host.replace(/^www\./,''))&&/^\/share(?:\/|$)/i.test(u.pathname)){
+  throw Error('Use Chrome’s Share menu on the original chat, not a public share link.');
+ }
+ const project=isProjectUrl(u.href);
+ if(thread||project){u.search='';u.hash=''}
+ for(const name of u.searchParams.keys()){
+  if(/^(?:access_token|id_token|token|password|api[_-]?key|signature|x-amz-signature)$/i.test(name))
+   throw Error('This address looks like it contains a secret. Share a clean page address.');
+ }
+ const clean=s=>typeof s==='string'?s.replace(unique[0],'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim():'';
+ const title=clean(data.title)||clean(data.text)||(thread?thread.platform+' conversation':host);
+ return {title:title.slice(0,150),url:u.href,kind:thread?'chat':project?'project':'link',thread};
+}
+function consumeShare(){
+ let raw;
+ try{
+  raw=sessionStorage.getItem('ghostDeck.incoming.v1');
+  if(!raw)return;
+  sessionStorage.removeItem('ghostDeck.incoming.v1');
+  if(storageError)throw Error('Storage unavailable. Link not saved.');
+  const link=incomingLink(JSON.parse(raw));
+  if(!link||link.url.length>4096)throw Error('Share one HTTP or HTTPS page from Chrome.');
+  const saved=localStorage.getItem(KEY);
+  const next=saved?validate(JSON.parse(saved)):defaults();
+  const existing=next.items.find(i=>{
+   if(i.kind==='note')return false;
+   const u=new URL(i.url);
+   return link.thread?privateThread(u.origin+u.pathname)?.key===link.thread.key:u.href===link.url;
+  });
+  const now=Date.now();
+  if(existing){
+   existing.sharedAt=now;
+   if(link.thread)existing.kind='chat';
+  }else{
+   if(next.items.length>=10000)throw Error('Deck full. Remove an item and try again.');
+   const room=next.rooms.find(r=>r.id==='general')||next.rooms[0];
+   next.items.unshift({id:uid(),title:link.title,url:link.url,kind:link.kind,room:room.id,
+    created:now,sharedAt:now,note:'',tags:[],favorite:false});
+  }
+  if(persist(validate(next)))notify((existing?'Moved to Recent Connections · ':'Saved on this device · ')+new URL(link.url).hostname);
+ }catch(err){if(raw)notify(err.message||'Unable to save this page.')}
+}
+// An OS share can open a second window. Refresh the first deck without
+// dismissing any editor or replacing its in-progress form values.
+function syncDeck(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved&&saved!==JSON.stringify(state)){state=validate(JSON.parse(saved));render()}
+ }catch{notify('Could not refresh saved links.')}
+}
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)syncDeck()});
+window.addEventListener('pageshow',e=>{if(e.persisted)syncDeck()});
 function renderRecent(){
  const rows=$('recentRows'),ids=recentHistory(),seen=new Set(),ordered=[];
- // relayItems is newest first and is cleared on lock. Never write relay links to storage.
+ // Device shares and Dixie transmissions compete for the same three slots.
+ // Keep the relay payload in memory only. An explicit local share survives lock.
+ const candidates=[];
  for(const item of relayItems){
   const thread=relayThread(item);
-  if(!thread||seen.has(thread.key))continue;
-  seen.add(thread.key);ordered.push(thread);
-  if(ordered.length===3)break;
+  if(thread)candidates.push({...thread,when:item.createdAt});
  }
- const links=state.items.filter(i=>['chat','project'].includes(i.kind)&&validUrl(i.url));
+ const links=state.items.filter(i=>i.kind!=='note'&&validUrl(i.url)&&(i.sharedAt||['chat','project'].includes(i.kind)));
  links.sort((a,b)=>{const x=ids.indexOf(a.id),y=ids.indexOf(b.id);return (x<0?999:x)-(y<0?999:y)||b.created-a.created});
  for(const item of links){
+  const url=new URL(item.url),thread=privateThread(url.origin+url.pathname);
+  candidates.push({key:thread?.key||url.href,url:url.href,title:item.title,localId:item.id,platform:thread?.platform,when:item.sharedAt||0});
+ }
+ candidates.sort((a,b)=>b.when-a.when);
+ for(const candidate of candidates){
+  if(seen.has(candidate.key))continue;
+  seen.add(candidate.key);ordered.push(candidate);
   if(ordered.length===3)break;
-  const url=new URL(item.url),key=privateThread(url.origin+url.pathname)?.key||url.href;
-  if(seen.has(key))continue;
-  seen.add(key);ordered.push({url:url.href,title:item.title,localId:item.id});
  }
  const signature=JSON.stringify(ordered);
  if(rows.dataset.view===signature)return;
@@ -1218,7 +1283,7 @@ document.addEventListener('visibilitychange',()=>{if(relayKey&&document.visibili
 setInterval(()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()},30000);
 
 renderTerminal();
-render();restoreRelay();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();consumeShare();restoreRelay();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
 <script>
