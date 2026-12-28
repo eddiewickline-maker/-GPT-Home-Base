@@ -389,6 +389,153 @@ body::after{display:none}
  .deck-activity .phantom-link{filter:drop-shadow(0 0 1px #b9ffce) drop-shadow(0 0 5px #4bff97) drop-shadow(0 0 12px #0bff8499)}
 }
 </style>
+
+<style id="aged-phosphor-glass">
+/* Patina is entirely optical. The interface, all labels, focus rings and
+   existing activity LEDs keep their original behavior. */
+:root{
+ --tube-scan:repeating-linear-gradient(0deg,transparent 0 2px,#000c0738 2px 3px,transparent 3px 5px);
+ --tube-scuff:
+  linear-gradient(114deg,transparent 47%,#b9dfbf59 48%,#cdeccd31 49%,transparent 51%) 7% 11%/24px 9px no-repeat,
+  linear-gradient(27deg,transparent 47%,#c6d8b941 48%,transparent 51%) 11% 88%/36px 9px no-repeat,
+  linear-gradient(73deg,transparent 47%,#bedcbe36 48%,#15251966 50%,transparent 53%) 94% 7%/13px 21px no-repeat,
+  linear-gradient(159deg,transparent 47%,#a7c8ac50 48%,transparent 51%) 96% 83%/39px 9px no-repeat,
+  linear-gradient(125deg,transparent 47%,#e0e9c549 48%,transparent 51%) 98% 27%/10px 14px no-repeat,
+  radial-gradient(ellipse at 3% 6%,#9da89117 0%,transparent 24%),
+  radial-gradient(ellipse at 98% 90%,#080b07bb 0%,transparent 29%);
+ --tube-face:
+  radial-gradient(ellipse at 17% 30%,#3673513b,transparent 40%),
+  radial-gradient(ellipse at 84% 64%,#062c1a5e,transparent 42%),
+  radial-gradient(ellipse at 60% 36%,#133827,#071a11 67%,#030e09 100%);
+ --tube-mint:
+  radial-gradient(ellipse at 79% 30%,#39876931,transparent 46%),
+  radial-gradient(ellipse at 13% 94%,#03130ba8,transparent 45%),
+  radial-gradient(ellipse at 38% 44%,#17442f,#071b11 70%,#030d08);
+ --tube-warm:
+  radial-gradient(ellipse at 28% 19%,#76834524,transparent 38%),
+  radial-gradient(ellipse at 87% 77%,#08180995,transparent 45%),
+  radial-gradient(ellipse at 45% 38%,#263c22,#0c1b0d 68%,#070f08);
+}
+/* Main CRT: uneven electron exposure under worn, curved glass. */
+.phantom-screen{
+ background:
+  radial-gradient(ellipse at 12% 25%,#5e987133,transparent 31%),
+  radial-gradient(ellipse at 74% 43%,#0e5d3744,transparent 51%),
+  radial-gradient(ellipse at 91% 68%,#03150f99,transparent 40%),
+  radial-gradient(ellipse at 48% 46%,#0a4026 0%,#06261a 54%,#02140b 82%,#010b05 100%);
+ text-shadow:.35px 0 #dcffe161,-.35px 0 #39c57b68,0 0 4px #52ff8b7f;
+}
+.phantom-screen::before{
+ background:
+  repeating-linear-gradient(0deg,transparent 0 2px,#001b0e38 2px 3px,transparent 3px 5px),
+  linear-gradient(0deg,transparent 18%,#142c1e0f 18.2%,transparent 18.8%,transparent 66%,#1935261b 66.3%,transparent 67%);
+}
+.phantom-screen::after{
+ background:var(--tube-scuff),
+  linear-gradient(69deg,transparent 48.3%,#c5e6cb3d 49%,transparent 50.2%) 13% 6%/17px 29px no-repeat,
+  linear-gradient(31deg,transparent 48%,#e2ebcc31 49%,transparent 51%) 85% 91%/57px 14px no-repeat,
+  linear-gradient(101deg,transparent 48%,#bfd6b82c 49%,transparent 50%) 2% 49%/15px 67px no-repeat,
+  radial-gradient(ellipse at 7% 11%,#d6e2c217,transparent 30%),
+  radial-gradient(ellipse at 88% 92%,#10190a80,transparent 28%),
+  radial-gradient(ellipse at 50% 49%,transparent 52%,#0019092c 75%,#0009 100%),
+  linear-gradient(155deg,#aeffcf17,transparent 30%,transparent 80%,#76b69a0e);
+ box-shadow:inset 0 0 5px 2px #b8edb52d,inset 0 0 17px 3px #000a,inset 0 -2px 5px #b2e4ae32;
+}
+/* Old rectangular traces are deliberately nonsemantic; they cannot be
+   mistaken for saved connections or incoming relay messages. */
+.tube-memory{
+ position:absolute;inset:4% 3%;z-index:0;pointer-events:none;
+ background:
+   repeating-linear-gradient(90deg,#b8f9bc15 0 3px,transparent 3px 6px,#79d9a315 6px 9px,transparent 9px 14px) 87% 8%/23% 3px no-repeat,
+   repeating-linear-gradient(90deg,#7ab88c15 0 2px,transparent 2px 6px) 93% 12%/15% 3px no-repeat,
+   repeating-linear-gradient(90deg,#94d4a016 0 5px,transparent 5px 8px) 7% 71%/22% 4px no-repeat,
+   repeating-linear-gradient(90deg,#94d4a011 0 2px,transparent 2px 5px) 5% 74%/29% 3px no-repeat,
+   linear-gradient(90deg,transparent,#7dc58c1a 22%,#7dc58c09 68%,transparent) 89% 86%/33% 1px no-repeat,
+   linear-gradient(90deg,#a1d0a61a,#a1d0a603) 90% 89%/19% 1px no-repeat;
+}
+.tube-interference{
+ position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;
+}
+.tube-interference::after{
+ content:"";position:absolute;left:0;right:0;top:0;height:8px;
+ background:linear-gradient(0deg,transparent,#72eab716 35%,#abffc72c 48%,#041c0d54 59%,transparent);
+ opacity:0;transform:translateY(-12px);animation:tube-wander 33s linear infinite;
+}
+@keyframes tube-wander{
+ 0%,76%,100%{opacity:0;top:0}
+ 77%{opacity:.23;top:0}
+ 78.2%{opacity:.65;top:18%}
+ 80%{opacity:.4;top:45%}
+ 82%{opacity:.08;top:90%}
+ 83%{opacity:0;top:100%}
+}
+.relay-label,.recent-heading,.recent-row,.relay-info strong{
+ text-shadow:.45px 0 #daffe16a,-.3px 0 #50dc9280,0 0 5px #3aff8370;
+}
+.recent-row.empty-recent,.relay-info small{color:#9ad9b0;text-shadow:0 0 3px #36ba7460}
+.phantom-app{filter:drop-shadow(0 0 1px #aeffd0) drop-shadow(.4px 0 4px #46e98a9a)}
+/* Miniature displays: independent secondhand tubes with different tint,
+   glass wear and changes in brightness across the face. */
+.head,.lower-rig>.search,.lower-rig .intro,.lower-rig .writer-tool,
+.lower-rig .rail,.lower-rig .sectionheader,.lower-rig .entry,
+.lower-rig .empty,.lower-rig .foot{
+ background:var(--tube-scan),var(--tube-face);
+ box-shadow:inset 0 0 7px 2px #000c,inset 0 1px 2px #b9d8ac29,0 2px 4px #000b;
+}
+.lower-rig .writer-tool:nth-child(2),.lower-rig .rail,.lower-rig .foot{
+ background:var(--tube-scan),var(--tube-warm);
+}
+.lower-rig>.search,.lower-rig .sectionheader,.lower-rig .entry{
+ background:var(--tube-scan),var(--tube-mint);
+}
+.lower-rig .primary-nav .navitem:not(.selected):not(:hover){
+ background:var(--tube-scan),var(--tube-warm);
+}
+.lower-rig .primary-nav .navitem:nth-child(3):not(.selected):not(:hover){
+ background:var(--tube-scan),var(--tube-mint);
+}
+.lower-rig .primary-nav .navitem.selected{
+ background:var(--tube-scan),radial-gradient(ellipse at 28% 45%,#25613a,#0a2415 80%);
+}
+.head,.head .header-link,.head .btn,.lower-rig>.search,.lower-rig .intro,
+.lower-rig .primary-nav .navitem,.lower-rig .writer-tool,.lower-rig .rail,
+.lower-rig .sectionheader,.lower-rig .entry,.lower-rig .empty,.lower-rig .foot{
+ position:relative;
+}
+.head::after,.head .header-link::after,.head .btn::after,
+.lower-rig>.search::after,.lower-rig .intro::after,
+.lower-rig .primary-nav .navitem::after,.lower-rig .writer-tool::after,
+.lower-rig .rail::after,.lower-rig .sectionheader::after,.lower-rig .entry::after,
+.lower-rig .empty::after,.lower-rig .foot::after{
+ content:"";display:block;position:absolute;inset:0;z-index:2;border:0;
+ border-image:none;pointer-events:none;filter:none;
+ background:var(--tube-scuff),
+  linear-gradient(145deg,#ccf2c80b,transparent 32%,transparent 80%,#09160c38),
+  radial-gradient(ellipse at 40% 50%,transparent 58%,#00110825 87%,#050b0670);
+ opacity:.67;
+}
+.lower-rig .writer-tool:nth-child(2)::after,.lower-rig .rail::after{
+ background:var(--tube-scuff),radial-gradient(ellipse at 78% 12%,#d0d5a51c,transparent 40%),radial-gradient(ellipse at 40% 44%,transparent 58%,#0e120833);
+}
+.head .brand,.head .btn,.head .header-link,.lower-rig .writer-tool strong,
+.lower-rig .primary-nav .navitem,.lower-rig .rail .navitem,
+.lower-rig .sectionheader h3,.lower-rig .entry-title,
+.lower-rig .empty h4{
+ text-shadow:.45px 0 #c1ffcf68,-.35px 0 #39c77964,0 0 4px #48fa857a;
+}
+.lower-rig .writer-tool:nth-child(2) strong,.lower-rig .rail .navitem{color:#c5f8b3}
+.lower-rig .writer-tool:nth-child(2) .subtle{color:#a4c993}
+.lower-rig .primary-nav .navitem:nth-child(3):not(.selected){color:#b2f8d1}
+.lower-rig .search input{color:#baf6d0;text-shadow:0 0 3px #62d39c5c}
+.lower-rig .search input::placeholder{color:#a0cbaa;opacity:1}
+.lower-rig .entry-note,.lower-rig .note-preview{ text-shadow:none }
+@media(max-width:620px){
+ .phantom-screen::after{opacity:.85}
+ .head::after,.lower-rig>.search::after,.lower-rig .writer-tool::after,
+ .lower-rig .rail::after,.lower-rig .primary-nav .navitem::after,.lower-rig .entry::after{opacity:.49}
+}
+@media(prefers-reduced-motion:reduce){.tube-interference::after{animation:none;opacity:0}}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -403,6 +550,8 @@ body::after{display:none}
 <img class="console-art" src="assets/ghost-console.webp" alt="" width="1200" height="900" fetchpriority="high">
 <div class="console-glass phantom-screen" aria-label="Daily tools terminal">
 <div class="phantom-static" aria-hidden="true"></div>
+<div class="tube-memory" aria-hidden="true"></div>
+<div class="tube-interference" aria-hidden="true"></div>
 <div class="relay-top"><div class="phantom-field">
 <a id="consoleGhost" class="phantom-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open a new ChatGPT conversation" title="Open ChatGPT">
 <svg viewBox="0 0 100 164" aria-hidden="true" focusable="false">
