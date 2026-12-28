@@ -100,6 +100,122 @@ body{font-weight:400;letter-spacing:.025em}
 .decision-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}.decision-state{font-weight:bold;display:block;margin:.35rem 0}.decision-state.pending{color:#ffc15b}.decision-state.approved{color:#86ff9b}.decision-state.denied{color:#ff9c96}.decision-note{white-space:pre-wrap;overflow-wrap:anywhere}
 #decisionDialog{max-width:min(560px,calc(100% - 24px))}#decisionDialog .decision-request{max-height:23vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:.6rem 0}#decisionDialog textarea{width:100%;min-height:4.5rem;box-sizing:border-box;resize:vertical}#decisionDialog .hint{margin:.45rem 0}
 </style>
+<style id="crt-glass-chassis">
+/* The glass is in front of the electron image, not painted onto the ghost.
+   All interaction and data remain in the original markup and script. */
+:root{
+ --chassis-edge:#807351;--chassis-dark:#29261d;
+ --brass-face:linear-gradient(145deg,#615b46,#302e23 45%,#484232 75%,#242219);
+ --recess:radial-gradient(ellipse at 48% 35%,#142c1c 0%,#07150d 68%,#030906 100%);
+}
+body{background:radial-gradient(ellipse at 50% 0%,#20271d,#080d0a 68%);letter-spacing:.015em}
+/* Scan lines belong to the screens, not the metal housing. */
+body::after{display:none}
+.deck-header,.shell{max-width:870px;background:linear-gradient(90deg,#252319 0%,#494435 1.2%,#211f17 2.5%,#28281f 96.5%,#4b4433 98.5%,#1a1913 100%);border-left:2px solid #76684a;border-right:2px solid #292820;padding-left:14px;padding-right:14px;box-shadow:0 5px 26px #000b}
+.deck-header{padding-top:12px;padding-bottom:0;border-top:2px solid #75694b;border-radius:5px 5px 0 0}
+.shell{padding-top:7px;border-bottom:2px solid #5c533b;border-radius:0 0 5px 5px;padding-bottom:20px}
+.head,.search,.writer-tool,.writer-tool:nth-child(2),.entry,dialog{
+ background:var(--scan),var(--recess);
+ border-style:solid;border-color:#554b33;border-image:url('assets/phosphor-steel.webp') 34 stretch;
+ box-shadow:inset 0 0 7px 3px #000c,0 2px 5px #000c;
+}
+.head:after,.search:after,.writer-tool:before,.writer-tool:after,.entry:after{display:none}
+.head{border-width:7px;padding:5px;margin-bottom:6px}
+.head .brand{color:#baefc6;text-shadow:0 0 5px #74e6998c}
+.head .header-link,.head .btn,.head #add,.head #settings,.head #credits{
+ background:var(--scan),var(--recess);border:5px solid #77684a;border-image:url('assets/phosphor-steel.webp') 34 stretch;
+ box-shadow:inset 0 0 9px 2px #000,0 2px 3px #000b;text-shadow:0 0 5px #66fa9b88;color:#c4f8cc;
+}
+.head .header-link:hover,.head .btn:hover,.head #add:hover,.head #settings:hover,.head #credits:hover{background:var(--scan),#153a23;filter:brightness(1.15)}
+.head .header-link:active,.head .btn:active{box-shadow:inset 0 0 12px 4px #000;filter:brightness(.92)}
+.console-machine{max-width:none;margin:0 auto 5px;filter:drop-shadow(0 3px 3px #000b)}
+.console-art{filter:sepia(.83) saturate(.96) brightness(1.04) contrast(1.05)}
+.phantom-screen{
+ background:radial-gradient(ellipse at 46% 44%,#12321e 0%,#091f12 56%,#04150c 83%,#020a05 100%);
+ box-shadow:inset 0 0 14px 3px #000,inset 0 1px 3px #b3edb966;
+ isolation:isolate;overflow:hidden;
+}
+.phantom-screen::before{
+ content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;
+ background:repeating-linear-gradient(0deg,transparent 0 2px,#0007 2px 3px,transparent 3px 5px);
+}
+.phantom-screen::after{
+ content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;
+ background:radial-gradient(ellipse at 50% 49%,transparent 47%,#0b221329 64%,#0009 100%),
+ radial-gradient(ellipse at 16% 0%,#ddffd42b,transparent 45%),
+ linear-gradient(148deg,#f7ffe014 0%,#cdffdc08 18%,transparent 42%,transparent 72%,#99caa90a 90%);
+ box-shadow:inset 0 0 5px 2px #b8edb53b,inset 0 0 18px 3px #000a,inset 0 -2px 5px #b2e4ae3d;
+}
+.phantom-static{opacity:.25;z-index:0;background:repeating-linear-gradient(0deg,transparent 0 3px,#99ffaf13 3px 4px,transparent 4px 8px),repeating-linear-gradient(91deg,transparent 0 3px,#90ffc509 3px 4px,transparent 4px 9px),radial-gradient(ellipse at 54% 47%,#68fda512,transparent 72%)}
+.phantom-field{isolation:isolate;border-right-color:#7dba9559}
+.phantom-field::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(0deg,transparent 20%,#92ffa615 47%,#d1ffe61a 49%,transparent 51%);opacity:.33;animation:crt-sweep 9s linear infinite}
+.phantom-link{
+ z-index:1;height:86%;width:auto;aspect-ratio:100/164;top:5%;left:34%;
+ opacity:.76;filter:blur(.25px) drop-shadow(0 0 2px #b3ffbe99) drop-shadow(0 0 10px #34f86d55);
+ animation:dixie-drift 32s ease-in-out infinite;
+}
+.phantom-link svg{width:100%;height:100%;mask-image:repeating-linear-gradient(0deg,#000 0 2px,#0008 2px 3px,#000d 3px 5px)}
+.phantom-body{fill:#92e5a3;stroke:#4cb86c;stroke-width:1.5}
+.phantom-eye,.phantom-fold-shadow{fill:#0b331e}
+.phantom-fold{stroke:#1d623b}
+.phantom-signal{z-index:2;opacity:.62;mix-blend-mode:screen;pointer-events:none;filter:blur(.25px)}
+.signal-trace{stroke:#a3f7af;stroke-width:.9}
+.signal-echo{stroke:#50f77c;stroke-width:3.4;opacity:.31}
+.phantom-link:hover,.phantom-link:focus-visible{animation-play-state:paused;filter:drop-shadow(0 0 3px #b0ffbc) drop-shadow(0 0 8px #60fa8799)}
+@keyframes dixie-drift{
+ 0%,100%{left:34%;top:5%;opacity:.78}
+ 22%{left:48%;top:8%;opacity:.67}
+ 43%{left:34%;top:2%;opacity:.90}
+ 60%{left:18%;top:6%;opacity:.71}
+ 61%{left:20%;top:6%;opacity:.28}
+ 62%{left:18%;top:6%;opacity:.83}
+ 77%{left:23%;top:8%;opacity:.74}
+}
+@keyframes crt-sweep{0%{transform:translateY(-100%);opacity:0}10%{opacity:.4}80%{opacity:.24}100%{transform:translateY(100%);opacity:0}}
+.phantom-app svg{filter:drop-shadow(0 0 2px #5dfa7a66)}
+/* Recessed lower controls, with a shared metal surround. */
+.search{margin:0;border-width:7px;border-radius:2px}
+.search input{min-height:44px}
+.intro{margin:7px 0 5px;padding:3px 5px;color:var(--phosphor);background:#0b160f;box-shadow:inset 0 1px 3px #000}
+.primary-nav{gap:3px;margin-bottom:11px;border:5px solid #4c4532;border-image:url('assets/phosphor-steel.webp') 34 stretch;background:#171a12;padding:3px;box-shadow:inset 0 0 6px #000}
+.primary-nav .navitem{background:var(--scan),var(--recess);border:1px solid #62563e;border-radius:2px;box-shadow:inset 0 0 6px #000;min-height:44px}
+.primary-nav .navitem.selected{border-color:#5b9f70;border-radius:2px;box-shadow:inset 0 0 9px #3eba5933,0 0 4px #65f09c41}
+.writer-tools{gap:7px;margin-bottom:11px}
+.writer-tool,.writer-tool:nth-child(2){border-width:9px;min-height:78px;padding:8px 7px;border-radius:2px;gap:6px}
+.writer-tool:hover,.writer-tool:nth-child(2):hover{background:var(--scan),#183a24}
+.rail,.main{min-width:0}
+.rail{border:6px solid #4c4532;border-image:url('assets/phosphor-steel.webp') 34 stretch;background:var(--scan),var(--recess);padding:3px 5px;box-shadow:inset 0 0 12px #000}
+.rail .navitem{border-bottom-color:#416348}
+.rail .navitem.selected{border-radius:2px}
+.entry{border-width:8px}
+.foot{padding:10px 7px 16px;margin-top:14px;background:#10170f;border-top-color:#5c533b}
+#pingDeck{box-shadow:inset 0 0 0 2px #222015,inset 0 0 0 4px #446e3e,inset 0 0 12px #000,0 2px 5px #000}
+@media(max-width:720px){
+ .deck-header,.shell{padding-left:8px;padding-right:8px}
+ .deck-header{padding-top:6px}
+ .head{border-width:5px;gap:3px;padding:4px}
+ .head .header-link,.head .btn,.head #add,.head #settings,.head #credits{border-width:4px;padding:3px 4px}
+ .head #credits{padding:0;width:42px}
+ .search{border-width:6px}
+ .writer-tool,.writer-tool:nth-child(2){border-width:7px;min-height:72px;padding:7px 5px;gap:4px}
+ .rail{margin-bottom:12px}
+ .primary-nav .navitem{font-size:clamp(13px,3.8vw,17px)}
+}
+@media(max-width:370px){
+ .deck-header,.shell{padding-left:5px;padding-right:5px}
+ .head .brand{font-size:12px;gap:2px}
+ .head .header-link,.head .btn,.head #add{font-size:12px;padding:3px}
+ .head #settings{font-size:18px;padding:3px}
+ .writer-tool strong{font-size:14px;white-space:normal}
+ .writer-tool .roomicon{flex-basis:18px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .phantom-link{animation:none;left:34%;top:5%;opacity:.84}
+ .phantom-field::after,.phantom-signal,.phantom-static{animation:none}
+ .phantom-field::after{opacity:.2}
+ .console-machine .console-lamp{transform:translate(-50%,-50%)!important}
+}
+</style>
 </head>
 <body>
 <header class="deck-header">
