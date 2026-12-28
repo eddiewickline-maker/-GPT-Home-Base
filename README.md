@@ -36,4 +36,13 @@ Copy the signed-in conversation address from the browser address bar. Ask ChatGP
 
 For an explicit request to send a thread, use Ghost Link's send_transmission with kind `message`, project `Recent Connections`, the thread title as title and only the verified HTTPS chatgpt.com thread address as message. Ask for the address if unavailable. Never guess it. Direct /c/ and project /g/…/c/ paths with a UUID work. Omit tracking parameters and fragments.
 
-Press PING and unlock the relay once per session. The three newest distinct ChatGPT thread links in the returned inbox appear first. Saved shortcuts fill empty rows. The deck checks again when it becomes visible and every 30 seconds while visible. Lock hides relay rows without deleting transmissions from Dixie. This does not sync ChatGPT history.
+Press PING to unlock the relay. Leave “Keep unlocked on this device” unchecked for session-only access. The three newest distinct ChatGPT thread links in the returned inbox appear first. Saved shortcuts fill empty rows. The deck checks again when it becomes visible and every 30 seconds while visible. Lock hides relay rows without deleting transmissions from Dixie. This does not sync ChatGPT history.
+
+
+### Optional automatic reconnect
+
+On a trusted browser, check “Keep unlocked on this device” before unlocking. After a successful inbox response, the deck encrypts the relay credential with Web Crypto AES-GCM and stores the ciphertext and a non-exportable CryptoKey in IndexedDB. This is separate from deck backups. The decision credential is never saved by this feature. A temporary outage preserves the saved credential. A rejected key (401) removes it.
+
+Close leaves the relay unlocked. PING → Lock clears the saved credential and locks other open deck tabs in this browser profile. Clearing site storage or changing profiles can require another unlock. Lock is local and does not revoke the key on other devices.
+
+Automatic unlock means anyone using this browser profile can read the inbox. Scripts running on the same origin, including other projects on the same GitHub Pages hostname, can also use the stored key to recover the credential. Use session-only access on shared devices or if you don't trust all apps on this origin.

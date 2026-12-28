@@ -595,7 +595,7 @@ body::after{display:none}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
-<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><p class="hint">While unlocked, Recent Connections shows up to three private threads from Dixie. Ask ChatGPT to send the chat title and only its private address (/c/). Claude can also read the inbox. Shared links (/share/) are ignored.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
+<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Use your Dixie relay key. Decisions still require a separate key. Only the platform is verified on new messages.</p><p class="hint">Recent Connections shows up to three private chat links from Dixie. Claude can also read this inbox. Shared links (/share/) are ignored.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"><label style="display:flex;align-items:center;gap:8px"><input id="keepRelay" type="checkbox" style="width:20px;height:20px;flex:none;accent-color:#57eb99">Keep unlocked on this device</label><p class="hint">Anyone using this browser can read the unlocked inbox. Other apps on eddiewickline-maker.github.io could access the saved key. Lock forgets it.</p></div><p class="hint" role="status" id="relayStorage"></p><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button> <button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
 <dialog id="decisionDialog"><form id="decisionForm"><h2 id="decisionHeading">Record decision</h2><p id="decisionRequest" class="decision-request"></p><label for="decisionNote">Optional note (visible to connected assistants)</label><textarea id="decisionNote" maxlength="500" placeholder="Limits or explanation"></textarea><label for="decisionKey">Approval key</label><input id="decisionKey" type="password" maxlength="256" autocomplete="off" placeholder="Separate approval key"><p class="hint">Your decision applies only to the request shown. It does not automatically execute anything or override an assistant’s permissions.</p><p id="decisionFeedback" class="hint" role="status"></p><div class="formactions"><button class="btn secondary" id="decisionCancel" type="button">Cancel</button><button class="btn" id="decisionConfirm" type="submit">Record decision</button></div></form></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
@@ -813,7 +813,77 @@ function renderRelayInbox(){
  }
  updateRelayLamps();
 }
+// Trusted-browser option. Only the verified read credential is eligible.
+// The wrapping key cannot be exported. Same-origin scripts can still use it.
+const LOCK_EPOCH='ghostDeck.relay.lock.v1';
+let keepRelay=false,relayEpoch='',relayRequest=null;
+function readEpoch(){return localStorage.getItem(LOCK_EPOCH)||''}
+function relayStorageNotice(text){$('relayStorage').textContent=text}
+async function relayRecord(action,value){
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('ghostDeck.relay.device.v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('private');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>resolve(req.result);
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('private',action==='read'?'readonly':'readwrite');
+   const store=tx.objectStore('private');
+   const req=action==='read'?store.get('inbox'):action==='save'?store.put(value,'inbox'):store.delete('inbox');
+   tx.oncomplete=()=>resolve(req.result);
+   tx.onabort=()=>reject(tx.error);
+  });
+ }finally{db.close()}
+}
+async function rememberRelay(key,generation){
+ keepRelay=false;
+ try{
+  const wrapping=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},wrapping,new TextEncoder().encode(key));
+  if(generation!==relayGeneration)return;
+  if(relayEpoch!==readEpoch()){clearRelay();return}
+  await relayRecord('save',{wrapping,iv,sealed,epoch:relayEpoch});
+  if(generation===relayGeneration)relayStorageNotice('Stays unlocked on this device until you tap Lock.');
+ }catch{
+  if(generation===relayGeneration)relayStorageNotice('Could not save on this device. Unlocked for this session only.');
+ }
+}
+async function restoreRelay(){
+ const generation=relayGeneration;
+ try{
+  const entry=await relayRecord('read');
+  if(!entry||generation!==relayGeneration||entry.epoch!==readEpoch())return;
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:entry.iv},entry.wrapping,entry.sealed);
+  if(generation!==relayGeneration||entry.epoch!==readEpoch())return;
+  relayKey=new TextDecoder().decode(plain);
+  relayEpoch=entry.epoch;relayGeneration++;
+  relayStorageNotice('Stays unlocked on this device until you tap Lock.');
+  renderRelayInbox();pingRelay();
+ }catch{
+  if(generation===relayGeneration)relayStorageNotice('Automatic unlock unavailable. Enter your relay key.');
+ }
+}
+function lockDevice(){
+ clearRelay();
+ try{localStorage.setItem(LOCK_EPOCH,crypto.randomUUID())}catch{}
+ const generation=relayGeneration;
+ relayRecord('delete').catch(()=>{
+  if(generation===relayGeneration)relayStorageNotice('Could not confirm removal of the saved key. Check browser storage before leaving this device.');
+ });
+}
+window.addEventListener('storage',e=>{
+ if(e.key===LOCK_EPOCH||e.key===null)clearRelay();
+});
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted||!relayKey)return;
+ try{if(readEpoch()!==relayEpoch)clearRelay()}catch{clearRelay()}
+});
 function clearRelay(){
+ relayRequest?.abort();relayRequest=null;relayBusy=false;keepRelay=false;
+ $('relayRefresh').disabled=false;$('keepRelay').checked=false;relayStorageNotice('');
+ $('pingDeck').closest('.console-machine').classList.remove('pinging');
  relayGeneration++;relayKey='';relayItems=[];relayOnline=false;pendingCount=0;closeDecision();$('relayKeyInput').value='';
  relayState('RELAY STANDBY','Unlock relay to check');$('relayFeedback').textContent='Relay locked.';renderRelayInbox();
 }
@@ -827,11 +897,11 @@ async function pingRelay(){
  $('relayRefresh').disabled=true;
  const machine=$('pingDeck').closest('.console-machine');machine.classList.add('pinging');
  $('relayFeedback').textContent='Contacting Dixie…';relayState('PINGING DIXIE','Checking private relay');
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);relayRequest=controller;
  try{
   const response=await fetch(RELAY_ENDPOINT,{headers:{Authorization:'Bearer '+key},cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
   if(generation!==relayGeneration)return;
-  if(response.status===401){clearRelay();$('relayFeedback').textContent='Relay key rejected. Check the separate Ghost Deck relay key.';return}
+  if(response.status===401){lockDevice();$('relayFeedback').textContent='Relay key rejected. Check the separate Ghost Deck relay key.';return}
   if(response.status===503)throw Error('Relay is not configured or is temporarily unavailable.');
   if(!response.ok)throw Error('Relay request failed ('+response.status+').');
   const payload=await response.json();
@@ -842,6 +912,8 @@ async function pingRelay(){
   relayItems=[...new Map([...recent,...pending].map(i=>[i.id,i])).values()].sort((a,b)=>b.createdAt-a.createdAt);
   pendingCount=Number.isSafeInteger(payload.pendingCount)&&payload.pendingCount>=0?payload.pendingCount:recent.filter(i=>i.kind==='decision'&&!['approved','denied'].includes(i.status)).length;
   relayOnline=true;renderRelayInbox();
+  if(keepRelay)await rememberRelay(key,generation);
+  if(generation!==relayGeneration)return;
   $('relayFeedback').textContent='Dixie online · '+relayItems.length+' transmission'+(relayItems.length===1?'':'s')+' · '+pendingCount+' pending decision'+(pendingCount===1?'':'s');
   const newest=relayItems[0];
   relayState(newest?(identityPlatforms.has(newest.platform)?newest.platform+(newest.callsign?' / '+newest.callsign:''):newest.sender+' ?'):'RELAY ONLINE',newest?newest.title:'No transmissions yet');
@@ -850,7 +922,7 @@ async function pingRelay(){
   relayOnline=false;updateRelayLamps();
   const message=e.name==='AbortError'?'Connection timed out.':(e.message||'Relay unavailable.');
   $('relayFeedback').textContent=message;relayState('RELAY UNAVAILABLE',message);
- }finally{clearTimeout(timeout);relayBusy=false;$('relayRefresh').disabled=false;machine.classList.remove('pinging')}
+ }finally{clearTimeout(timeout);if(generation===relayGeneration){relayRequest=null;relayBusy=false;$('relayRefresh').disabled=false;machine.classList.remove('pinging')}}
 }
 function closeDecision(){
  decisionTarget=null;$('decisionKey').value='';$('decisionNote').value='';$('decisionFeedback').textContent='';
@@ -894,17 +966,19 @@ $('decisionForm').addEventListener('submit',async e=>{
 $('pingDeck').addEventListener('click',openRelay);
 $('relayForm').addEventListener('submit',e=>{
  e.preventDefault();
- if(!relayKey){const value=$('relayKeyInput').value.trim();if(value.length<32||value.length>256){$('relayFeedback').textContent='Enter the separate relay key (32–256 characters).';return}relayKey=value;relayGeneration++;$('relayKeyInput').value='';renderRelayInbox()}
+ if(!relayKey){const value=$('relayKeyInput').value.trim();if(value.length<32||value.length>256){$('relayFeedback').textContent='Enter the separate relay key (32–256 characters).';return}keepRelay=$('keepRelay').checked;
+ try{relayEpoch=readEpoch()}catch{keepRelay=false;relayStorageNotice('Storage blocked. Session only.')}
+ relayKey=value;relayGeneration++;$('relayKeyInput').value='';renderRelayInbox()}
  pingRelay();
 });
-$('relayLock').addEventListener('click',clearRelay);
+$('relayLock').addEventListener('click',lockDevice);
 $('relayMarkRead').addEventListener('click',()=>{for(const item of relayItems)readIds.add(item.id);rememberRelayIds('ghostDeck.relay.read.v1',readIds);renderRelayInbox()});
 updateRelayLamps();
 document.addEventListener('visibilitychange',()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()});
 setInterval(()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()},30000);
 
 renderTerminal();
-render();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();restoreRelay();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
 <script>
