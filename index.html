@@ -595,6 +595,33 @@ body::after{display:none}
  @keyframes dx-flicker{50%{filter:brightness(.42)}80%{filter:brightness(1.6)}}
 }
 </style>
+<style>
+#voiceSwitch{position:absolute;z-index:5;inset:73% auto auto 67.6%;width:15.5%;height:21%;cursor:pointer;border:0;padding:0;background:transparent;color:#c9bd99}
+#voiceSwitch:focus-visible{outline:2px solid #9effae}
+#voiceSwitch span{position:absolute;bottom:-1%;left:26%;width:48%;background:#211e14;border-radius:2px;font:bold clamp(8px,2.15cqw,16px)/1.14 monospace;letter-spacing:.09em}
+#voiceSwitch[aria-pressed=true] span{color:#ffd190;text-shadow:0 0 5px #fb5;box-shadow:0 0 6px #ff9e45}
+#voiceSwitch[aria-pressed=true]::before{content:'';position:absolute;inset:5% 25% 11%;background:var(--console) 77.5% 90.3% / 1290% 567%;transform:scaleY(-1);border-radius:30%}
+#voicePanel{position:absolute;inset:9.2% 11.2% 28.7%;z-index:6;display:grid;grid-template-rows:minmax(0,1fr) auto 29% auto;gap:1.1%;padding:1.6% 4% .6%;border-radius:8% / 12%;overflow:hidden;background:repeating-linear-gradient(0deg,#00150644 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 34%,#0a4628,#021a0e 78%,#000b05);box-shadow:inset 0 0 15px #000,inset 0 1px 4px #67f38f;color:#acffcc;text-shadow:0 0 5px #64ff9977;font:clamp(11px,3.1cqw,20px)/1.2 var(--terminal-font)}
+.vn-scope{position:relative;min-height:0}
+.vn-scope canvas{position:absolute;width:100%;height:100%;filter:drop-shadow(0 0 4px #1aff89)}
+#vnGhost{position:absolute;inset:0;display:flex;justify-content:center;filter:drop-shadow(0 0 7px #47ffa6)}
+#vnGhost svg{height:100%;width:auto;opacity:.93}
+#vnStatus{text-align:center;letter-spacing:.015em}
+#vnText{resize:none;min-width:0;min-height:0;height:100%;width:100%;margin:0;padding:.26em .45em;background:#00150eb0;border:1px solid #56ae75;border-radius:4px;color:#cdffdf;font:inherit;font-size:clamp(13px,3.65cqw,21px);line-height:1.25;box-shadow:inset 0 0 8px #0009}
+#vnText::placeholder{color:#93caa2}
+.vn-controls{display:flex;justify-content:space-between;align-items:center;padding-inline:3%}
+.vn-controls :is(button,a){color:inherit;font:inherit;text-shadow:inherit;text-transform:uppercase;cursor:pointer;text-decoration:none;border:0;background:none;padding:.4em .25em;min-height:clamp(32px,9cqw,48px)}
+.vn-controls :disabled{opacity:.46}
+.vn-controls :is(button,a):focus-visible{outline:1px solid currentColor}
+#voicePanel.review{grid-template-rows:minmax(0,1fr) auto 45% auto}
+#voicePanel.review #vnGhost{opacity:.68}
+#voiceInfo .formactions{flex-wrap:wrap}
+#voiceInfo .formactions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#voiceInfo #vnStart{grid-column:1/-1}
+#voiceInfo .formactions .btn{min-width:0;margin:0}
+#voicePanel .vn-controls :is(button,a){touch-action:manipulation}
+#voiceSwitch[aria-pressed=true]::before{background-position:77.55% 90.1%}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -631,6 +658,17 @@ body::after{display:none}
 <a id="consoleScriptorium" class="console-app phantom-app rig-icon rig-icon-typewriter" href="https://eddiewickline-maker.github.io/scriptorium/" target="_blank" rel="noopener noreferrer" aria-label="Scriptorium" title="Scriptorium"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 42C21 22 31 16 42 5C42 23 31 33 14 36M14 36L7 42M21 28l-1-8M27 22l8 1M32 16l-1-6M6 44h22"/><path d="M14 36C7 20 26 8 42 5"/></svg></a>
 </nav>
 </div>
+<button type="button" id="voiceSwitch" aria-label="Start voice note" aria-pressed="false" title="Voice note"><span>MIC</span></button>
+<section id="voicePanel" aria-label="Voice note" hidden>
+ <div class="vn-scope"><canvas aria-hidden="true"></canvas><div id="vnGhost" aria-hidden="true"></div></div>
+ <div role="status" id="vnStatus"></div>
+ <textarea id="vnText" aria-label="Edit voice note" placeholder="Type or use the keyboard mic…" autocomplete="off" autocapitalize="sentences"></textarea>
+ <div class="vn-controls">
+  <button type="button" id="vnCancel">Discard</button>
+  <button type="button" id="vnSend">Transmit ›</button>
+  <a id="vnOpen" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" hidden>Open ChatGPT ›</a>
+ </div>
+</section>
 <div class="ping-plate"><button type="button" id="pingDeck" aria-label="Open and check Ghost Deck transmissions" title="Ping Dixie relay"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10l-8 19h16L16 10zm-4 10h8m-10 6h12M11 3a9 9 0 0 0 0 14M21 3a9 9 0 0 1 0 14M6 1a14 14 0 0 0 0 19M26 1a14 14 0 0 1 0 19"/><circle cx="16" cy="8" r="2"/></svg><span>PING</span></button></div><span class="console-lamp lamp-red" aria-hidden="true"></span><span class="console-lamp lamp-green" aria-hidden="true"></span><span class="console-lamp lamp-amber" aria-hidden="true"></span>
 </section>
 </header>
@@ -671,6 +709,12 @@ body::after{display:none}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
+<dialog id="voiceInfo" aria-labelledby="vnHeading">
+ <h2 id="vnHeading">Voice note</h2>
+ <p>Your browser may send audio to its speech service for transcription. Ghost Deck doesn’t save recordings or send your note to Dixie.</p>
+ <p>Flip MIC again to stop. Notes stop after 90 seconds or when you leave the deck. Review the text, then tap Transmit to copy it and open ChatGPT. Paste and send it there.</p>
+ <div class="formactions"><button class="btn secondary" type="button" id="vnBack">Cancel</button><button class="btn secondary" type="button" id="vnManual">Type</button><button class="btn" type="button" id="vnStart">Start mic</button></div>
+</dialog>
 <dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Use your Dixie relay key. Decisions still require a separate key. Only the platform is verified on new messages.</p><p class="hint">Recent Connections shows up to three private chat links from Dixie. Claude can also read this inbox. Shared links (/share/) are ignored.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"><label style="display:flex;align-items:center;gap:8px"><input id="keepRelay" type="checkbox" style="width:20px;height:20px;flex:none;accent-color:#57eb99">Keep unlocked on this device</label><p class="hint">Anyone using this browser can read the unlocked inbox. Other apps on eddiewickline-maker.github.io could access the saved key. Lock forgets it.</p></div><p class="hint" role="status" id="relayStorage"></p><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button> <button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
 <dialog id="decisionDialog"><form id="decisionForm"><h2 id="decisionHeading">Record decision</h2><p id="decisionRequest" class="decision-request"></p><label for="decisionNote">Optional note (visible to connected assistants)</label><textarea id="decisionNote" maxlength="500" placeholder="Limits or explanation"></textarea><label for="decisionKey">Approval key</label><input id="decisionKey" type="password" maxlength="256" autocomplete="off" placeholder="Separate approval key"><p class="hint">Your decision applies only to the request shown. It does not automatically execute anything or override an assistant’s permissions.</p><p id="decisionFeedback" class="hint" role="status"></p><div class="formactions"><button class="btn secondary" id="decisionCancel" type="button">Cancel</button><button class="btn" id="decisionConfirm" type="submit">Record decision</button></div></form></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
@@ -1178,6 +1222,167 @@ render();restoreRelay();if(storageError)notify('Saved data could not be read. Ba
   activityTimer = setTimeout(stop, 2300);
  }, {capture:true, passive:true});
  reduced.addEventListener?.('change', () => { if (reduced.matches) stop(); });
+})();
+</script>
+<script>
+(() => {
+ const byId=id=>document.getElementById(id);
+ const mic=byId('voiceSwitch'),panel=byId('voicePanel'),draft=byId('vnText'),send=byId('vnSend'),open=byId('vnOpen'),intro=byId('voiceInfo');
+ const glass=document.querySelector('.console-glass'),ghost=byId('consoleGhost').querySelector('svg').cloneNode(true);
+ ghost.querySelector('.integrated-signal')?.remove();byId('vnGhost').append(ghost);
+ const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const notice=text=>byId('vnStatus').textContent=text;
+ let active=null,copying=false;
+ function controls(){
+  mic.setAttribute('aria-pressed',String(!!active));
+  mic.setAttribute('aria-label',active?'Stop voice note':draft.value?'Continue voice note':'Start voice note');
+  draft.readOnly=!!active||copying;
+  panel.classList.toggle('review',!active);
+  send.disabled=copying||(!active&&!draft.value.trim());
+  send.textContent=active?'Stop ■':copying?'Copying…':'Transmit ›';
+  send.hidden=false;open.hidden=true;
+  byId('vnCancel').disabled=copying;
+ }
+ function show(){
+  panel.hidden=false;glass.inert=true;glass.setAttribute('aria-hidden','true');
+  controls();draw();
+ }
+ function draw(samples){
+  if(!ctx)return;
+  const w=canvas.clientWidth*2,h=canvas.clientHeight*2;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle='#aaffc8';ctx.lineWidth=2.5;ctx.beginPath();
+  for(let i=0;i<=256;i++){
+   const value=samples&&!reduce.matches?(samples[i]-128)/128:0;
+   ctx.lineTo(i*w/256,h*(.46-Math.max(-.42,Math.min(.42,value*1.9))));
+  }
+  ctx.stroke();
+ }
+ // Short switch click and radio squelch. No mic audio is routed to the speakers.
+ function squelch(audio){
+  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.15),audio.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++){
+   const t=i/audio.sampleRate;
+   data[i]=(Math.random()*2-1)*(.28*Math.exp(-t*360)+.052*Math.exp(-t*17));
+  }
+  const noise=audio.createBufferSource(),filter=audio.createBiquadFilter();
+  filter.type='bandpass';filter.frequency.value=2100;filter.Q.value=.68;
+  noise.buffer=buffer;noise.connect(filter).connect(audio.destination);noise.start();
+ }
+ function release(s){
+  clearTimeout(s.limit);clearTimeout(s.wait);releaseMeter(s);
+  if(s.audio&&s.audio.state!=='closed')s.audio.close().catch(()=>{});
+ }
+ function finish(s,message){
+  if(s!==active)return;
+  active=null;release(s);
+  try{s.rec?.abort()}catch{}
+  controls();draw();
+  notice(message||(draft.value.trim()?'Review · copy & open ChatGPT':'No speech · tap MIC to retry'));
+ }
+ function stop(){
+  const s=active;if(!s||s.stopping)return;
+  if(!s.started){finish(s);return}
+  s.stopping=true;notice('Finishing…');
+  clearTimeout(s.limit);clearTimeout(s.wait);
+  s.wait=setTimeout(()=>finish(s),1800);
+  try{s.rec.stop()}catch{finish(s)}
+  releaseMeter(s);draw();
+ }
+ function releaseMeter(s){
+  cancelAnimationFrame(s.frame);
+  s.stream?.getTracks().forEach(t=>t.stop());
+ }
+ function meter(s){
+  const node=s.audio.createAnalyser();node.fftSize=512;
+  s.audio.createMediaStreamSource(s.stream).connect(node);
+  const data=new Uint8Array(node.fftSize);
+  function loop(){
+   if(s!==active||s.stopping)return;
+   node.getByteTimeDomainData(data);draw(data);
+   s.frame=requestAnimationFrame(loop);
+  }
+  loop();
+ }
+ async function begin(){
+  if(active||copying||document.hidden)return;
+  if(!Recognition){show();notice('Use your keyboard mic or type');return}
+  const s=active={prefix:draft.value.trim(),started:false,stopping:false};
+  show();notice('Opening mic…');
+  try{
+   s.audio=new AudioContext();s.audio.resume().catch(()=>{});squelch(s.audio);
+  }catch{}
+  s.wait=setTimeout(()=>finish(s,'Mic timed out · tap MIC to retry'),20000);
+  try{
+   if(navigator.mediaDevices?.getUserMedia&&s.audio){
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(s!==active){stream.getTracks().forEach(t=>t.stop());return}
+    s.stream=stream;
+    try{meter(s)}catch{}
+   }
+   const rec=s.rec=new Recognition();
+   rec.lang='en-US';rec.interimResults=true;rec.continuous=true;
+   rec.onstart=()=>{
+    if(active!==s){try{rec.abort()}catch{}return}
+    clearTimeout(s.wait);s.started=true;
+    notice('● LISTENING · flip MIC to stop');
+    s.limit=setTimeout(stop,90000);
+   };
+   rec.onresult=event=>{
+    if(s!==active)return;
+    const words=Array.from(event.results,r=>r[0].transcript.trim()).filter(Boolean);
+    draft.value=[s.prefix,...words].filter(Boolean).join(' ').replace(/\s+([.,!?])/g,'$1');
+    draft.scrollTop=draft.scrollHeight;
+   };
+   rec.onerror=e=>{
+    if(s.stopping){finish(s);return}
+    const errors={'not-allowed':'Mic blocked · use keyboard mic','service-not-allowed':'Use your keyboard mic or type','network':'Speech offline · use keyboard mic','no-speech':'No speech · tap MIC to retry','audio-capture':'Mic unavailable · try keyboard mic'};
+    finish(s,errors[e.error]||'Dictation stopped · review text');
+   };
+   rec.onend=()=>finish(s);
+   const track=s.stream?.getAudioTracks()[0];
+   if(track){try{rec.start(track)}catch(err){if(err.name!=='TypeError')throw err;rec.start()}}
+   else rec.start();
+  }catch(err){
+   finish(s,err.name==='NotAllowedError'?'Mic blocked · use keyboard mic':'Mic unavailable · use keyboard mic');
+  }
+ }
+ function toggle(){
+  if(active){stop();return}
+  if(copying)return;
+  try{if(localStorage.getItem('ghostDeck.voice.notice.v1')==='seen'){begin();return}}catch{}
+  intro.showModal();
+ }
+ mic.onclick=toggle;
+ byId('vnStart').onclick=()=>{
+  intro.close();
+  try{localStorage.setItem('ghostDeck.voice.notice.v1','seen')}catch{}
+  begin();
+ };
+ byId('vnBack').onclick=()=>intro.close();
+ byId('vnManual').onclick=()=>{intro.close();show();notice('Type or use your keyboard mic');draft.focus()};
+ byId('vnCancel').onclick=()=>{
+  if(active)finish(active);
+  panel.hidden=true;draft.value='';glass.inert=false;glass.removeAttribute('aria-hidden');controls();mic.focus({preventScroll:true});
+ };
+ draft.oninput=()=>{controls();notice('Review · copy & open ChatGPT')};
+ send.onclick=async()=>{
+  if(active){stop();return}
+  const text=draft.value.trim();if(!text||copying)return;
+  copying=true;controls();
+  let copied=false;
+  try{await navigator.clipboard.writeText(text);copied=true}catch{}
+  copying=false;controls();open.hidden=false;send.hidden=true;
+  if(!copied){draft.focus();draft.select();notice('Copy selected text, then open');return}
+  notice('Copied · paste in ChatGPT');
+  if(document.visibilityState==='visible')open.click();
+ };
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&active)finish(active,'Mic off · review text');
+ });
+ window.addEventListener('pagehide',()=>{if(active)finish(active,'Mic off · review text')});
 })();
 </script>
 </body></html>

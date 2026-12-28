@@ -1,4 +1,4 @@
-const CACHE='home-base-chatgpt-v17-dixie-terminal';
+const CACHE='home-base-chatgpt-v18-voice-notes';
 const FILES=["./assets/field-bus.webp","./assets/field-cap.webp","./assets/field-console.webp","./assets/field-glass.webp","./assets/field-key.webp","./assets/field-latch.webp","./assets/field-loom.webp","./assets/field-patch.webp","./assets/field-red.webp","./assets/field-sides.webp","./field.css","./assets/deck-grain.webp",'./','./index.html','./manifest.webmanifest','./deck.css','./deck.css?v=13','./assets/ghost-console.webp','./assets/phosphor-oxblood.webp','./assets/phosphor-steel.webp','./assets/phosphor-192.png','./assets/phosphor-512.png','./assets/phosphor-maskable-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('home-base-chatgpt-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
