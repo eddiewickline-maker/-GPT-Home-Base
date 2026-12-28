@@ -628,9 +628,22 @@ body::after{display:none}
 .recent-row[data-platform]::before{content:'';width:.53em;height:.53em;flex:none;background:#85ff9e;border-radius:50%;box-shadow:0 0 4px #64ff8e}
 .recent-row[data-platform="Claude"]::before{background:#ffbb62;box-shadow:0 0 4px #ff942f}
 </style>
-</head>
+<style>
+.deck-header::before{display:none!important}
+.radio-mount{position:relative;aspect-ratio:793/116;background:var(--cap) center/100% 100%;container-type:inline-size}
+#radio{position:absolute;left:76%;top:0;height:100%;width:13%;border:0;padding:0;background:transparent;cursor:pointer}
+#radio span{position:absolute;bottom:1%;left:23%;width:54%;background:#211e14;color:#c9bd99;font:bold clamp(8px,2.1cqw,16px)/1.1 monospace;border-radius:2px}
+#radio[aria-pressed=true]::before{content:'';position:absolute;inset:6% 16% 12%;background:var(--cap) 85.66% 33% / 1131.22% 121.95%;transform:scaleY(-1);border-radius:40%}
+#radio[aria-pressed=true] span{color:#afffb3;text-shadow:0 0 5px #6f7;box-shadow:0 0 6px #63f975}
+#voicePanel.live{grid-template-rows:minmax(0,1fr) auto auto}
+#voicePanel.live :is(#vnText,.vn-controls:not(.call-controls)),#voicePanel:not(.live) .call-controls{display:none}
+#voicePanel.live #vnGhost{opacity:1}
+#liveNotice{font-weight:bold}
+#disconnect{color:#ffda99}
+</style></head>
 <body>
 <header class="deck-header">
+<div class="radio-mount"><button type="button" id="radio" aria-label="Dixie live voice" aria-pressed="false"><span>VOICE</span></button></div>
 <div class="head" aria-label="Ghost Deck shortcuts">
 <h1 class="brand"><svg class="brand-wave" viewBox="0 0 36 22" aria-hidden="true"><path d="M1 11h7l3-6 4 12 4-16 4 19 4-9h8"/></svg><span>Ghost Deck</span></h1>
 <a class="header-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open a new ChatGPT tab">Open</a>
@@ -668,6 +681,7 @@ body::after{display:none}
 <section id="voicePanel" aria-label="Voice note" hidden>
  <div class="vn-scope"><canvas aria-hidden="true"></canvas><div id="vnGhost" aria-hidden="true"></div></div>
  <div role="status" id="vnStatus"></div>
+ <div class="vn-controls call-controls"><time id="countdown">02:00</time><button type="button" id="disconnect">End call</button></div>
  <textarea id="vnText" aria-label="Edit voice note" placeholder="Type or use the keyboard mic…" autocomplete="off" autocapitalize="sentences"></textarea>
  <div class="vn-controls">
   <button type="button" id="vnCancel">Discard</button>
@@ -716,6 +730,15 @@ body::after{display:none}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
+<dialog id="liveDialog" aria-labelledby="liveTitle"><form id="liveForm">
+<h2 id="liveTitle">Dixie · Live voice</h2>
+<p>Talk to an AI voice through OpenAI. Audio goes through Dixie. This call has no access to your chats or inbox.</p>
+<p>Uses your shared API balance. Up to 2 minutes, 30 seconds idle, two starts per UTC day. Estimated voice budget of 10¢ per call. Leave the deck to disconnect.</p>
+<label for="liveDecision">Dixie decision key</label>
+<input type="password" id="liveDecision" minlength="32" maxlength="256" required autocomplete="off" placeholder="Never enter an OpenAI key" pattern="(?!sk-).*">
+<p role="status" id="liveNotice"></p>
+<div class="formactions"><button type="button" class="btn secondary" id="liveBack">Cancel</button><button class="btn" id="liveStart" disabled>Start call</button></div>
+</form></dialog>
 <dialog id="voiceInfo" aria-labelledby="vnHeading">
  <h2 id="vnHeading">Voice note</h2>
  <p>Your browser may send audio to its speech service for transcription. Ghost Deck doesn’t save recordings or send your note to Dixie.</p>
@@ -1187,6 +1210,7 @@ window.addEventListener('pageshow',e=>{
  try{if(readEpoch()!==relayEpoch)clearRelay()}catch{clearRelay()}
 });
 function clearRelay(){
+ window.dispatchEvent(new Event('decklock'));
  relayRequest?.abort();relayRequest=null;relayBusy=false;keepRelay=false;
  $('relayRefresh').disabled=false;$('keepRelay').checked=false;relayStorageNotice('');
  $('pingDeck').closest('.console-machine').classList.remove('pinging');
@@ -1489,6 +1513,123 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
   if(document.hidden&&active)finish(active,'Mic off · review text');
  });
  window.addEventListener('pagehide',()=>{if(active)finish(active,'Mic off · review text')});
+ // Top switch uses its own session. The MIC switch and draft stay separate.
+ const radio=byId('radio'),confirmLive=byId('liveDialog'),pin=byId('liveDecision');
+ const endpoint='https://dixie-flatline.eddiewickline.workers.dev/api/voice';
+ let call=null;
+ const reasons={denied:'Check the Dixie decision key',time:'Two-minute limit',idle:'Line idle',limit:'Wait 140s · two calls per UTC day',budget:'Trial allowance reached',quota:'Check API balance or rate limit',provider:'Check voice model access',offline:'Voice connection lost',timeout:'Connection timed out',mic:'Check microphone permission',audio:'Audio unavailable · try Chrome',off:'Disconnected'};
+ function hangup(reason){
+  const s=call;if(!s)return;
+  call=null;clearInterval(s.timer);cancelAnimationFrame(s.frame);
+  s.stream?.getTracks().forEach(t=>t.stop());
+  if(s.capture)s.capture.port.onmessage=null;
+  s.socket?.close();s.audio?.close().catch(()=>{});
+  radio.setAttribute('aria-pressed','false');mic.disabled=false;
+  byId('vnGhost').style.filter='';
+  panel.classList.remove('live');panel.hidden=true;glass.inert=false;glass.removeAttribute('aria-hidden');
+  if(reason!=='off'&&!document.hidden){
+   byId('liveNotice').textContent=reasons[reason]||reasons.off;
+   confirmLive.showModal();
+  }
+ }
+ function stopPlayback(s){
+  const heard=Math.floor(1000*Math.max(0,s.audio.currentTime-s.first));
+  for(const source of s.sources)source.stop();
+  s.sources.clear();s.first=s.next=0;
+  return heard;
+ }
+ function play(s,data){
+  const a=s.audio,pcm=new Int16Array(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer);
+  const buf=a.createBuffer(1,pcm.length,24000),samples=buf.getChannelData(0);
+  for(let i=0;i<pcm.length;i++)samples[i]=pcm[i]/32768;
+  const src=a.createBufferSource();src.buffer=buf;src.connect(s.out);
+  s.sources.add(src);src.onended=()=>s.sources.delete(src);
+  const when=Math.max(s.next,a.currentTime+.018);
+  if(!s.first)s.first=when;
+  src.start(when);s.next=when+buf.duration;
+ }
+ function scope(s){
+  if(call!==s)return;
+  const talking=s.sources.size>0;
+  (talking?s.out:s.input).getByteTimeDomainData(s.samples);
+  draw(s.samples);
+  let peak=0;
+  for(const x of s.samples)peak=Math.max(peak,Math.abs(x-128));
+  if(!reduce.matches)byId('vnGhost').style.filter='brightness('+(.82+Math.min(1.6,peak/35))+') drop-shadow(0 0 '+(6+Math.min(15,peak/3))+'px #47ffa6)';
+  const label=talking?'DIXIE  ▸  TX':'DIXIE  ◂  LISTENING';
+  if(byId('vnStatus').textContent!==label)notice(label);
+  s.frame=requestAnimationFrame(()=>scope(s));
+ }
+ async function dial(){
+  if(call||!panel.hidden||document.hidden)return;
+  let key=pin.value.trim();pin.value='';confirmLive.close();
+  const s=call={sources:new Set(),next:0,first:0,samples:new Uint8Array(512)};
+  radio.setAttribute('aria-pressed','true');mic.disabled=true;
+  glass.inert=true;glass.setAttribute('aria-hidden','true');panel.classList.add('live');panel.hidden=false;
+  notice('Opening channel…');byId('countdown').textContent='02:00';draw();
+  let until=performance.now()+30000;
+  s.timer=setInterval(()=>{
+   if(call!==s)return;
+   const left=Math.ceil((until-performance.now())/1000);
+   if(left<=0)return hangup(s.ready?'time':'timeout');
+   if(s.ready)byId('countdown').textContent='0'+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  },200);
+  let failure='audio';
+  try{
+   const a=s.audio=new AudioContext({sampleRate:24000});
+   await a.resume();if(call!==s)return;
+   if(a.sampleRate!==24000)throw Error();
+   squelch(a);
+   await a.audioWorklet.addModule('./capture.js');if(call!==s)return;
+   failure='mic';
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}});
+   if(call!==s){stream.getTracks().forEach(t=>t.stop());return}
+   s.stream=stream;stream.getAudioTracks()[0].onended=()=>{if(call===s)hangup('mic')};
+   failure='audio';
+   s.input=a.createAnalyser();s.out=a.createAnalyser();s.out.connect(a.destination);
+   s.capture=new AudioWorkletNode(a,'deck-capture');
+   s.capture.port.onmessage=()=>{};a.createMediaStreamSource(stream).connect(s.input);s.input.connect(s.capture);s.capture.connect(a.destination);
+   failure='offline';
+   const socket=s.socket=new WebSocket(endpoint.replace('https:','wss:'));
+   socket.onopen=()=>{if(call===s)socket.send(key);key=''};
+   socket.onclose=e=>{if(call===s)hangup(e.reason||'offline')};
+   socket.onerror=()=>{if(call===s)hangup('offline')};
+   socket.onmessage=({data})=>{
+    if(call!==s)return;
+    try{
+     if(data==='ready'){
+      until=performance.now()+120000;s.ready=true;scope(s);
+      s.capture.port.onmessage=({data})=>{
+       if(call!==s||socket.readyState!==1)return;
+       if(socket.bufferedAmount>96000)return hangup('offline');
+       socket.send(data);
+      };
+     }else if(data==='interrupt'){
+      const heard=stopPlayback(s);socket.send('heard '+heard);
+     }else if(data.startsWith('audio '))play(s,data.slice(6));
+    }catch{hangup('audio')}
+   };
+  }catch{if(call===s)hangup(failure)}
+ }
+ radio.onclick=async()=>{
+  if(call)return hangup('off');
+  if(!panel.hidden){notice('Close the voice note first');return}
+  const start=byId('liveStart');
+  start.disabled=true;byId('liveNotice').textContent='Checking Dixie…';confirmLive.showModal();
+  try{
+   const r=await fetch(endpoint,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)});
+   if(r.status!==204)throw Error();
+   byId('liveNotice').textContent='Channel ready';start.disabled=false;
+  }catch{byId('liveNotice').textContent='Voice relay offline · MIC still works'}
+ };
+ confirmLive.onclose=()=>{pin.value=''};
+ byId('liveForm').onsubmit=e=>{e.preventDefault();if(!byId('liveStart').disabled)dial()};
+ byId('liveBack').onclick=()=>confirmLive.close();
+ byId('disconnect').onclick=()=>hangup('off');
+ function leave(){hangup('off');confirmLive.close();pin.value=''}
+ window.addEventListener('decklock',leave);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+ window.addEventListener('pagehide',leave);
 })();
 </script>
 </body></html>
