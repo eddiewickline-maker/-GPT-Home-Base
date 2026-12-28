@@ -624,6 +624,10 @@ body::after{display:none}
 #vnKeyboard{color:#f2d594}
 #voiceSwitch[aria-pressed=true]::before{background-position:77.55% 90.1%}
 </style>
+<style>
+.recent-row[data-platform]::before{content:'';width:.53em;height:.53em;flex:none;background:#85ff9e;border-radius:50%;box-shadow:0 0 4px #64ff8e}
+.recent-row[data-platform="Claude"]::before{background:#ffbb62;box-shadow:0 0 4px #ff942f}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -846,18 +850,19 @@ $('terminalForm').addEventListener('submit',e=>{e.preventDefault();let next={...
 const RECENT_KEY='ghost-deck.recent-connections.v1';
 function recentHistory(){try{const r=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(r)?r.filter(x=>typeof x==='string').slice(0,30):[]}catch{return []}}
 function rememberConnection(id){try{localStorage.setItem(RECENT_KEY,JSON.stringify([id,...recentHistory().filter(x=>x!==id)].slice(0,30)))}catch{}}
-// Only Dixie-stamped ChatGPT messages containing one private thread address qualify.
-// Preserve project paths. Never infer a URL from a title, callsign or project.
+// Only link private thread paths matching the platform stamped by Dixie.
 function privateThread(value){
- const match=/^https:\/\/chatgpt\.com\/(?:g\/g-[a-z0-9_-]+\/)?c\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/?$/i.exec(value.trim());
- return match && {url:match[0],key:match[1].toLowerCase()};
+ const match=/^https:\/\/(chatgpt\.com\/(?:g\/g-[a-z0-9_-]+\/)?c|claude\.ai\/chat)\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/?$/i.exec(value.trim());
+ if(!match)return null;
+ const platform=match[1].toLowerCase()==='claude.ai/chat'?'Claude':'ChatGPT';
+ return {platform,url:match[0],key:platform+':'+match[2].toLowerCase()};
 }
 function relayThread(item){
- if(item.platform!=='ChatGPT'||item.kind!=='message')return null;
+ if(item.kind!=='message')return null;
  const thread=privateThread(item.message);
- if(!thread)return null;
+ if(!thread||thread.platform!==item.platform)return null;
  const title=item.title.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,120);
- return {...thread,title:title||'ChatGPT conversation'};
+ return {...thread,title:title||thread.platform+' conversation'};
 }
 function threadLink(item,cls){
  const a=el('a',cls);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.title=item.title;
@@ -886,6 +891,11 @@ function renderRecent(){
  rows.replaceChildren();
  for(const item of ordered){
   const a=threadLink(item,'recent-row');
+  if(item.platform){
+   a.dataset.platform=item.platform;
+   a.setAttribute('aria-label',item.platform+' · '+item.title);
+   a.title=item.platform+' · '+item.title;
+  }
   a.append(el('span','',item.title),el('span','','›'));
   if(item.localId)a.addEventListener('click',()=>{rememberConnection(item.localId);setTimeout(renderRecent,0)});
   rows.append(a);
@@ -932,7 +942,7 @@ function dxMakeEntry(item){
  const body=el('p','dx-body',item.title);
  row.append(body);
  if(thread){
-  const link=threadLink(thread,'');link.textContent='Open thread ›';row.append(link);
+  const link=threadLink(thread,'');link.textContent='Open '+thread.platform+' thread ›';row.append(link);
  }else if(item.message.trim()!==item.title.trim()){
   row.append(el('p','dx-body',item.message));
  }
@@ -1023,8 +1033,9 @@ function renderRelayInbox(){
  for(const item of relayItems){
   const article=el('article','relay-message');
   const thread=relayThread(item);
-  article.append(el('h3','',item.title),el('small','',relaySender(item)+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()),el('p','',item.message));
-  if(thread){const link=threadLink(thread,'btn secondary');link.textContent='Open private chat ↗';article.append(link)}
+  article.append(el('h3','',item.title),el('small','',relaySender(item)+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()));
+  if(thread){const link=threadLink(thread,'btn secondary');link.textContent='Open '+thread.platform+' thread ↗';article.append(link)}
+  else article.append(el('p','',item.message));
   if(item.kind==='decision'){
    const status=['approved','denied'].includes(item.status)?item.status:'pending';
    article.append(el('strong','decision-state '+status,status.toUpperCase()));

@@ -30,13 +30,13 @@ The arcade coin slot in the top-right header links directly to the official Chat
 Ghost Deck includes a local-only CRT daily-tools panel. Configure the three HTTPS artifact addresses through CONFIG. Daily rosary and Field app open their saved links in a separate tab; the purchase tracker opens from its own link. Tap the spendable readout to enter or clear a manually copied USD amount. The display shows when it was entered and does not claim live access to the purchase tracker. These settings and the optional snapshot are stored separately in `ghost-deck.daily-tools.v1` on the current browser and are not included in the bookmark backup. No data is sent to any service by the console itself.
 
 
-## Sending a private ChatGPT thread to Recent Connections
+## Sending a private ChatGPT or Claude thread to Recent Connections
 
-Copy the signed-in conversation address from the browser address bar. Ask ChatGPT to send a Ghost Link message to Dixie with a short title and the private URL alone as its message. The inbox is shared with Claude. Do not include the conversation text, credentials or a public share URL.
+Copy the signed-in conversation address from the browser address bar. Ask ChatGPT or Claude to send a message to Dixie with a short title and the private URL alone as its message. The inbox is shared with Claude. Do not include the conversation text, credentials or a public share URL.
 
-For an explicit request to send a thread, use Ghost Link's send_transmission with kind `message`, project `Recent Connections`, the thread title as title and only the verified HTTPS chatgpt.com thread address as message. Ask for the address if unavailable. Never guess it. Direct /c/ and project /g/…/c/ paths with a UUID work. Omit tracking parameters and fragments.
+For an explicit request to send a thread, use the connected Dixie transmission tool with kind `message`, project `Recent Connections`, the thread title as title and only the verified private HTTPS thread address as message. Ask for the address if unavailable. Never guess it. ChatGPT accepts chatgpt.com/c/ and project /g/…/c/ paths. Claude accepts claude.ai/chat/. Each requires a thread UUID and a matching platform stamp from Dixie. Omit tracking parameters and fragments.
 
-Press PING to unlock the relay. Leave “Keep unlocked on this device” unchecked for session-only access. The three newest distinct ChatGPT thread links in the returned inbox appear first. Saved shortcuts fill empty rows. The deck checks again when it becomes visible and every 30 seconds while visible. Lock hides relay rows without deleting transmissions from Dixie. This does not sync ChatGPT history.
+Press PING to unlock the relay. Leave “Keep unlocked on this device” unchecked for session-only access. The three newest distinct thread links (green for ChatGPT, amber for Claude) in the returned inbox appear first. Saved shortcuts fill empty rows. The deck checks again when it becomes visible and every 30 seconds while visible. Lock hides relay rows without deleting transmissions from Dixie. This does not sync ChatGPT history.
 
 
 ### Optional automatic reconnect
