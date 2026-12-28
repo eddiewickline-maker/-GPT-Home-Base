@@ -595,7 +595,7 @@ body::after{display:none}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
-<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
+<dialog id="relayDialog"><form id="relayForm"><h2>Ghost Deck transmissions</h2><p class="hint">Private relay inbox. Enter the separate Ghost Deck relay key once per session. It is never saved in your browser storage. New transmissions identify the authorized platform; callsigns and projects are self-reported. Older messages are unverified.</p><p class="hint">While unlocked, Recent Connections shows up to three private threads from Dixie. Ask ChatGPT to send the chat title and only its private address (/c/). Claude can also read the inbox. Shared links (/share/) are ignored.</p><div id="relayCredentials"><label for="relayKeyInput">Relay key</label><input id="relayKeyInput" type="password" maxlength="256" autocomplete="off" placeholder="Dixie relay key"></div><div class="relay-lamp-key" aria-label="Indicator legend"><span style="--legend:#86ff9b">Green: online</span><span style="--legend:#ff4944">Red: unread</span><span style="--legend:#ffc15b">Amber: pending decision</span></div><p id="relayFeedback" role="status" class="hint">Relay locked.</p><button class="btn secondary" id="relayMarkRead" type="button" hidden>Mark all read</button><div id="relayMessages" aria-live="polite"></div><div class="formactions"><button class="btn secondary" type="button" id="relayLock" hidden>Lock</button><button class="btn secondary" type="button" data-close>Close</button><button class="btn" type="submit" id="relayRefresh">Unlock &amp; ping</button></div></form></dialog>
 <dialog id="decisionDialog"><form id="decisionForm"><h2 id="decisionHeading">Record decision</h2><p id="decisionRequest" class="decision-request"></p><label for="decisionNote">Optional note (visible to connected assistants)</label><textarea id="decisionNote" maxlength="500" placeholder="Limits or explanation"></textarea><label for="decisionKey">Approval key</label><input id="decisionKey" type="password" maxlength="256" autocomplete="off" placeholder="Separate approval key"><p class="hint">Your decision applies only to the request shown. It does not automatically execute anything or override an assistant’s permissions.</p><p id="decisionFeedback" class="hint" role="status"></p><div class="formactions"><button class="btn secondary" id="decisionCancel" type="button">Cancel</button><button class="btn" id="decisionConfirm" type="submit">Record decision</button></div></form></dialog>
 <dialog id="actionsDialog"><h2>Item options</h2><div class="menuitems"><button class="btn secondary" id="editItem">Edit item</button><button class="btn secondary" id="moveUp">Move up</button><button class="btn secondary" id="moveDown">Move down</button><button class="btn danger" id="deleteItem">Delete item</button></div><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <input id="file" type="file" accept=".json,application/json" hidden>
@@ -719,13 +719,51 @@ $('terminalForm').addEventListener('submit',e=>{e.preventDefault();let next={...
 const RECENT_KEY='ghost-deck.recent-connections.v1';
 function recentHistory(){try{const r=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(r)?r.filter(x=>typeof x==='string').slice(0,30):[]}catch{return []}}
 function rememberConnection(id){try{localStorage.setItem(RECENT_KEY,JSON.stringify([id,...recentHistory().filter(x=>x!==id)].slice(0,30)))}catch{}}
+// Only Dixie-stamped ChatGPT messages containing one private thread address qualify.
+// Preserve project paths. Never infer a URL from a title, callsign or project.
+function privateThread(value){
+ const match=/^https:\/\/chatgpt\.com\/(?:g\/g-[a-z0-9_-]+\/)?c\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/?$/i.exec(value.trim());
+ return match && {url:match[0],key:match[1].toLowerCase()};
+}
+function relayThread(item){
+ if(item.platform!=='ChatGPT'||item.kind!=='message')return null;
+ const thread=privateThread(item.message);
+ if(!thread)return null;
+ const title=item.title.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,120);
+ return {...thread,title:title||'ChatGPT conversation'};
+}
+function threadLink(item,cls){
+ const a=el('a',cls);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.title=item.title;
+ return a;
+}
 function renderRecent(){
- const rows=$('recentRows'),ids=recentHistory();
+ const rows=$('recentRows'),ids=recentHistory(),seen=new Set(),ordered=[];
+ // relayItems is newest first and is cleared on lock. Never write relay links to storage.
+ for(const item of relayItems){
+  const thread=relayThread(item);
+  if(!thread||seen.has(thread.key))continue;
+  seen.add(thread.key);ordered.push(thread);
+  if(ordered.length===3)break;
+ }
  const links=state.items.filter(i=>['chat','project'].includes(i.kind)&&validUrl(i.url));
- const ordered=[...links].sort((a,b)=>{const x=ids.indexOf(a.id),y=ids.indexOf(b.id);return (x<0?999:x)-(y<0?999:y)||b.created-a.created}).slice(0,3);
+ links.sort((a,b)=>{const x=ids.indexOf(a.id),y=ids.indexOf(b.id);return (x<0?999:x)-(y<0?999:y)||b.created-a.created});
+ for(const item of links){
+  if(ordered.length===3)break;
+  const url=new URL(item.url),key=privateThread(url.origin+url.pathname)?.key||url.href;
+  if(seen.has(key))continue;
+  seen.add(key);ordered.push({url:url.href,title:item.title,localId:item.id});
+ }
+ const signature=JSON.stringify(ordered);
+ if(rows.dataset.view===signature)return;
+ rows.dataset.view=signature;
  rows.replaceChildren();
- for(const item of ordered){const a=el('a','recent-row');a.href=validUrl(item.url);a.target='_blank';a.rel='noopener noreferrer';a.title=item.title;a.append(el('span','',item.title),el('span','','›'));a.addEventListener('click',()=>{rememberConnection(item.id);setTimeout(renderRecent,0)});rows.append(a)}
- if(!ordered.length){const add=button('Save a conversation','recent-row',()=>openItem(null,'chat'));rows.append(add)}
+ for(const item of ordered){
+  const a=threadLink(item,'recent-row');
+  a.append(el('span','',item.title),el('span','','›'));
+  if(item.localId)a.addEventListener('click',()=>{rememberConnection(item.localId);setTimeout(renderRecent,0)});
+  rows.append(a);
+ }
+ if(!ordered.length)rows.append(button('Save a conversation','recent-row',()=>openItem(null,'chat')));
  for(let i=Math.max(ordered.length,1);i<3;i++)rows.append(el('div','recent-row empty-recent','—'));
 }
 const RELAY_ENDPOINT='https://dixie-flatline.eddiewickline.workers.dev/api/transmissions';
@@ -748,12 +786,15 @@ function relayState(title,status){
  $('relayTitle').textContent=title;$('relayStatus').textContent=status;
 }
 function renderRelayInbox(){
+ renderRecent();
  $('relayCredentials').hidden=!!relayKey;$('relayLock').hidden=!relayKey;
  $('relayRefresh').textContent=relayKey?'Ping again':'Unlock & ping';
  const list=$('relayMessages');list.replaceChildren();
  for(const item of relayItems){
   const article=el('article','relay-message');
+  const thread=relayThread(item);
   article.append(el('h3','',item.title),el('small','',relaySender(item)+(item.project?' · '+item.project:'')+' · '+new Date(item.createdAt).toLocaleString()),el('p','',item.message));
+  if(thread){const link=threadLink(thread,'btn secondary');link.textContent='Open private chat ↗';article.append(link)}
   if(item.kind==='decision'){
    const status=['approved','denied'].includes(item.status)?item.status:'pending';
    article.append(el('strong','decision-state '+status,status.toUpperCase()));
@@ -859,6 +900,7 @@ $('relayForm').addEventListener('submit',e=>{
 $('relayLock').addEventListener('click',clearRelay);
 $('relayMarkRead').addEventListener('click',()=>{for(const item of relayItems)readIds.add(item.id);rememberRelayIds('ghostDeck.relay.read.v1',readIds);renderRelayInbox()});
 updateRelayLamps();
+document.addEventListener('visibilitychange',()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()});
 setInterval(()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()},30000);
 
 renderTerminal();
