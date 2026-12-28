@@ -640,6 +640,18 @@ body::after{display:none}
 #voicePanel.live #vnGhost{opacity:1}
 #liveNotice{font-weight:bold}
 #disconnect{color:#ffda99}
+</style><style>
+#logAccess{order:2;background:none;color:#adffcd;font:inherit;letter-spacing:.05em;padding:0 3px;border:1px solid #76bd94;border-radius:3px;cursor:pointer}
+#voiceLog{width:min(95vw,510px);max-height:90dvh;overflow-y:auto}
+#voiceLog .btn{margin:4px 4px 4px 0;white-space:normal}
+#voiceLog .callEntry,.callLines{display:block;overflow-wrap:anywhere;width:100%;text-align:left;padding:.7em;background:#031e13;color:#baffce;border:1px solid #3d7657;border-radius:6px;font:16px/1.4 monospace}
+.callEntry small{display:block;opacity:.8}
+.callLines{max-height:38dvh;overflow:auto;white-space:pre-wrap}
+.callLines p{margin:.1em 0 .75em}
+.callLines strong{color:#ebcb91}
+#voiceLog textarea{width:100%}
+#logChoices input{width:auto}#logChoices label{display:block;font-size:15px}
+#liveDialog{max-height:92dvh;overflow-y:auto}
 </style></head>
 <body>
 <header class="deck-header">
@@ -669,7 +681,7 @@ body::after{display:none}
 </svg>
 </a>
 </div><div class="relay-info" aria-live="polite"><div class="relay-label"><span class="relay-dot" aria-hidden="true"></span><span id="relayMode">DIXIE</span></div><strong id="relayTitle">RELAY STANDBY</strong><small id="relayStatus">Unlock relay to check</small></div></div>
-<section class="recent-panel" aria-label="Recent connections"><div class="recent-heading">RECENT CONNECTIONS</div><div id="recentRows"></div></section>
+<section class="recent-panel" aria-label="Recent connections"><div class="recent-heading">RECENT CONNECTIONS<button id="logAccess" type="button" aria-label="Voice transmission log">LOG</button></div><div id="recentRows"></div></section>
 <nav class="console-apps phantom-apps" aria-label="Daily apps">
 <a id="consoleBill" class="console-app phantom-app rig-icon rig-icon-bills" href="https://claude.ai/artifact/QoEH3GqECaMDYZ1nmj8j31" target="_blank" rel="noopener noreferrer" aria-label="Bill calendar and purchase tracker" title="Bill calendar and purchase tracker"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="6" y="10" width="36" height="32" rx="3"/><path d="M6 20h36M15 5v11M33 5v11M16 29l6 6 11-12"/></svg></a>
 <a id="terminalRosary" class="console-app phantom-app rig-icon rig-icon-rosary" href="https://claude.ai/artifact/GHCi8yrZSvEhRVeCsF6thp" target="_blank" rel="noopener noreferrer" aria-label="Daily rosary" title="Daily rosary"><svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g class="rosary-beads"><circle cx="24" cy="5" r="2.3"/><circle cx="33" cy="8" r="2.3"/><circle cx="38" cy="16" r="2.3"/><circle cx="39" cy="24" r="2.3"/><circle cx="33" cy="30" r="2.3"/><circle cx="24" cy="32" r="2.3"/><circle cx="15" cy="30" r="2.3"/><circle cx="9" cy="24" r="2.3"/><circle cx="10" cy="16" r="2.3"/><circle cx="15" cy="8" r="2.3"/></g><path d="M24 35v11M19 39h10"/></svg></a>
@@ -702,7 +714,7 @@ body::after{display:none}
  <div class="dx-wire"></div>
  <div class="dx-crt">
   <h2><i aria-hidden="true"></i>Dixie // Transmissions</h2>
-  <div id="dxNotice" role="status"></div>
+  <button type="button" id="dxVoiceLog">Voice transmission log ›</button><div id="dxNotice" role="status"></div>
   <div id="dxLog" tabindex="0" aria-label="Transmissions, newest first"></div>
   <div class="dx-actions">
    <button id="dxRead" type="button">Mark read</button>
@@ -730,12 +742,33 @@ body::after{display:none}
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
 <dialog id="settingsDialog"><h2>Settings</h2><div class="menuitems"><button class="btn secondary" id="export">↓ Export backup (.json)</button><button class="btn secondary" id="import">↑ Import backup</button><button class="btn secondary" id="install">＋ Install Ghost Deck</button><button class="btn secondary" id="newRoom">＋ Create space</button><button class="btn secondary" id="terminalSettings">Configure daily tools</button></div><p class="hint">Bookmarks and notes stay in your browser's local storage. Backups are unencrypted; keep them private. Clearing site data can erase your collection. Importing replaces your current collection.</p><div class="formactions"><button class="btn" data-close>Done</button></div></dialog>
 <dialog id="terminalDialog"><form id="terminalForm"><h2>Terminal configuration</h2><p class="hint">Override the calendar, rosary or field app addresses. Custom links stay on this device. Leave an override blank to restore the original shortcut.</p><label for="terminalTrackerUrl">Bill calendar / purchase tracker URL</label><input id="terminalTrackerUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalRosaryUrl">Daily rosary URL</label><input id="terminalRosaryUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><label for="terminalFieldUrl">Field app URL</label><input id="terminalFieldUrl" type="url" maxlength="4096" placeholder="https://claude.ai/…"><p id="terminalConfigError" class="error" role="alert"></p><div class="formactions"><button class="btn secondary" type="button" id="terminalCancel">Cancel</button><button class="btn" type="submit">Save links</button></div></form></dialog>
+<dialog id="voiceLog" aria-labelledby="logTitle">
+ <h2 id="logTitle">Transmission log</h2>
+ <p class="hint">Private voice calls · last 20 · approximate transcripts. Interrupted replies may include words you didn’t hear.</p>
+ <div id="logBody"></div>
+ <form id="logForm">
+  <label for="logKey">Dixie decision key</label>
+  <input type="password" id="logKey" autocomplete="off" required minlength="32" maxlength="256" pattern="(?!sk-).*" placeholder="Never enter an OpenAI key">
+  <button class="btn" id="logSubmit">Unlock log</button>
+ </form>
+ <p role="status" id="logStatus"></p>
+ <div class="formactions">
+  <button type="button" class="btn secondary" id="logLock">Lock</button>
+  <button type="button" class="btn secondary" id="logClose">Close</button>
+ </div>
+</dialog>
+
 <dialog id="liveDialog" aria-labelledby="liveTitle"><form id="liveForm">
 <h2 id="liveTitle">Dixie · Live voice</h2>
-<p>Talk to an AI voice through OpenAI. Audio goes through Dixie. This call has no access to your chats or inbox.</p>
+<p>Talk to an AI voice through OpenAI. Audio goes through Dixie. No access to ChatGPT history or the inbox.</p>
 <p>Uses your shared API balance. Up to 2 minutes, 30 seconds idle, two calls per UTC day. Estimated voice budget of 10¢ per call. Leave the deck to disconnect.</p>
 <label for="talkMode">Microphone</label>
 <select id="talkMode"><option value="auto">Hands-free · speak after connecting</option><option value="manual" disabled>Tap to talk · tap Send when finished</option></select>
+<div id="logChoices" hidden>
+<label><input type="checkbox" id="logSave" checked> Save transcript in Dixie · adds transcription cost</label>
+<label><input type="checkbox" id="useMemory" checked> Use my voice memory</label>
+<p class="hint">Latest 20 calls · no audio saved by Dixie. The log stays open in this tab until locked or hidden.</p>
+</div><p id="resumeNote" class="hint"></p>
 <label for="liveDecision">Dixie decision key</label>
 <input type="password" id="liveDecision" minlength="32" maxlength="256" required autocomplete="off" placeholder="Never enter an OpenAI key" pattern="(?!sk-).*">
 <p role="status" id="liveNotice"></p>
@@ -958,7 +991,7 @@ function renderRecent(){
  const rows=$('recentRows'),ids=recentHistory(),seen=new Set(),ordered=[];
  // Device shares and Dixie transmissions compete for the same three slots.
  // Keep the relay payload in memory only. An explicit local share survives lock.
- const candidates=[];
+ const candidates=[...(window.voiceRecent||[])];
  for(const item of relayItems){
   const thread=relayThread(item);
   if(thread)candidates.push({...thread,when:item.createdAt});
@@ -980,7 +1013,7 @@ function renderRecent(){
  rows.dataset.view=signature;
  rows.replaceChildren();
  for(const item of ordered){
-  const a=threadLink(item,'recent-row');
+  const a=item.voiceId?button('','recent-row',()=>window.dispatchEvent(new CustomEvent('voiceentry',{detail:item.voiceId}))):threadLink(item,'recent-row');
   if(item.platform){
    a.dataset.platform=item.platform;
    a.setAttribute('aria-label',item.platform+' · '+item.title);
@@ -1518,7 +1551,109 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
  // Top switch uses its own session. The MIC switch and draft stay separate.
  const radio=byId('radio'),confirmLive=byId('liveDialog'),pin=byId('liveDecision');
  const endpoint='https://dixie-flatline.eddiewickline.workers.dev/api/voice';
- let call=null;
+ let call=null,logging=false;
+ const log=byId('voiceLog'),body=byId('logBody'),form=byId('logForm'),status=byId('logStatus');
+ let history=null,selected=null,resume='',action='read',epoch=0;
+ const save=byId('logSave'),memory=byId('useMemory');
+ for(const box of [save,memory]){
+  const preference='ghostDeck.voice.'+box.id;
+  try{box.checked=localStorage.getItem(preference)!=='off'}catch{}
+  box.onchange=()=>{try{localStorage.setItem(preference,box.checked?'on':'off')}catch{}};
+ }
+ function refreshHistory(value){
+  history=value;
+  window.voiceRecent=value?value.calls.map(c=>({
+   title:'◉ '+(c.lines.find(l=>l.role==='Ed')?.text||'Voice call').slice(0,54),
+   when:c.stamp,key:'voice-'+c.id,voiceId:c.id
+  })):[];
+  renderRecent();
+ }
+ function lockLog(){
+  epoch++;log.close();refreshHistory(null);selected=null;resume='';
+  body.replaceChildren();status.textContent='';byId('logKey').value='';
+  byId('logSubmit').disabled=false;byId('resumeNote').textContent='';
+ }
+ function requestKey(next,label){
+  action=next;form.hidden=false;byId('logSubmit').textContent=label;
+  byId('logKey').value='';
+ }
+ function addButton(label,fn,secondary=true){
+  const b=button(label,secondary?'btn secondary':'btn',fn);body.append(b);return b;
+ }
+ function showLog(id){
+  if(call)return;
+  selected=history?.calls.find(c=>c.id===id);
+  body.replaceChildren();status.textContent='';byId('logKey').value='';
+  form.hidden=true;byId('logLock').hidden=!history;
+  if(!history)requestKey('read','Unlock log');
+  else if(!selected){
+   addButton('Voice memory',()=>{
+    body.replaceChildren();
+    const field=el('textarea');field.maxLength=500;field.rows=5;field.value=history.memory;
+    field.id='memoryText';field.setAttribute('aria-label','Voice memory');
+    field.placeholder='Names, ongoing projects, or how Dixie should answer…';
+    body.append(el('p','hint','Optional background for new voice calls. Keep secrets out. Clear and save to forget.'),field);
+    addButton('Back',()=>showLog());
+    requestKey('memory','Save memory');
+   });
+   addButton('Refresh',()=>{requestKey('read','Refresh log');byId('logKey').focus()});
+   if(!history.calls.length)body.append(el('p','','No saved voice calls yet.'));
+   for(const c of history.calls){
+    const b=addButton('',()=>showLog(c.id));b.classList.add('callEntry');
+    b.append(el('small','',new Date(c.stamp).toLocaleString()),el('span','',(c.lines[0]?.text||'Voice call').slice(0,90)));
+   }
+  }else{
+   const entry=selected;
+   addButton('‹ All calls',()=>showLog());
+   body.append(el('p','hint',new Date(entry.stamp).toLocaleString()));
+   const lines=el('div','callLines');
+   for(const line of entry.lines)lines.append(el('strong','',line.role),el('p','',line.text));
+   body.append(lines);
+   addButton('Resume voice',()=>{log.close();openLive(entry.id)},false);
+   const text=entry.lines.map(l=>l.role+': '+l.text).join('\n\n');
+   addButton('Continue in ChatGPT',async()=>{
+    const generation=epoch;
+    try{
+     await navigator.clipboard.writeText(text);
+     if(generation!==epoch||selected!==entry||!log.open)return;
+     status.textContent='Copied · paste into ChatGPT and send.';
+     const a=el('a','btn','Open ChatGPT ›');a.href='https://chatgpt.com/';a.target='_blank';a.rel='noopener noreferrer';
+     status.append(a);a.click();
+    }catch{
+     if(generation!==epoch||selected!==entry||!log.open)return;
+     const t=el('textarea');t.value=text;t.readOnly=true;
+     status.textContent='Select and copy, then paste into ChatGPT.';status.append(t);t.select();
+    }
+   });
+   addButton('Delete call',()=>{requestKey('delete','Confirm deletion');byId('logKey').focus()});
+  }
+  if(!log.open)log.showModal();
+  log.scrollTop=0;
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const key=byId('logKey').value.trim(),generation=epoch;
+  byId('logKey').value='';byId('logSubmit').disabled=true;
+  status.textContent='Contacting Dixie…';
+  const payload={action};
+  if(action==='delete')payload.id=selected.id;
+  if(action==='memory')payload.text=byId('memoryText').value;
+  try{
+   const r=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000),body:JSON.stringify(payload)});
+   if(generation!==epoch)return;
+   if(!r.ok){status.textContent=r.status===401?'Check your decision key.':'Log unavailable · check the relay update.';return}
+   const value=await r.json();if(generation!==epoch)return;
+   refreshHistory(value);if(log.open)showLog();
+  }catch{if(generation===epoch)status.textContent='Could not confirm · refresh the log.'}
+  finally{if(generation===epoch)byId('logSubmit').disabled=false}
+ };
+ byId('logClose').onclick=()=>log.close();
+ log.onclose=()=>{byId('logKey').value='';body.replaceChildren();status.textContent='';selected=null};
+ byId('logLock').onclick=lockLog;
+ byId('logAccess').onclick=byId('dxVoiceLog').onclick=()=>showLog();
+ window.addEventListener('voiceentry',e=>showLog(e.detail));
+
  const talk=byId('talkKey'),mode=byId('talkMode');
  talk.onclick=()=>{
   const s=call;
@@ -1530,7 +1665,7 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
    s.recording=true;s.lastSignal=performance.now();s.frames=0;s.receiving=false;
   }
  };
- const reasons={daily:'Daily limit reached · resets at midnight UTC',occupied:'Previous call still open · retry shortly',rate:'Audio stream too fast',format:'Audio format error',denied:'Check the Dixie decision key',time:'Two-minute limit',idle:'Line idle',limit:'Wait 140s · two calls per UTC day',budget:'Trial allowance reached',quota:'Check API balance or rate limit',provider:'Check voice model access',offline:'Voice connection lost',timeout:'Connection timed out',mic:'Check microphone permission',audio:'Audio unavailable · try Chrome',off:'Disconnected'};
+ const reasons={missing:'Previous call no longer saved',daily:'Daily limit reached · resets at midnight UTC',occupied:'Previous call still open · retry shortly',rate:'Audio stream too fast',format:'Audio format error',denied:'Check the Dixie decision key',time:'Two-minute limit',idle:'Line idle',limit:'Wait 140s · two calls per UTC day',budget:'Trial allowance reached',quota:'Check API balance or rate limit',provider:'Check voice model access',offline:'Voice connection lost',timeout:'Connection timed out',mic:'Check microphone permission',audio:'Audio unavailable · try Chrome',off:'Disconnected'};
  function hangup(reason){
   const s=call;if(!s)return;
   call=null;clearInterval(s.timer);cancelAnimationFrame(s.frame);
@@ -1540,9 +1675,9 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
   radio.setAttribute('aria-pressed','false');mic.disabled=false;
   byId('vnGhost').style.filter='';
   panel.classList.remove('live');panel.hidden=true;glass.inert=false;glass.removeAttribute('aria-hidden');
-  if(reason!=='off'&&!document.hidden){
+  if((reason!=='off'||s.logError)&&!document.hidden){
    if(reason==='daily')byId('liveStart').disabled=true;
-   byId('liveNotice').textContent=reasons[reason]||reasons.off;
+   byId('liveNotice').textContent=s.logError?'Transcript may be incomplete · check LOG':reasons[reason]||reasons.off;
    confirmLive.showModal();
   }
  }
@@ -1614,12 +1749,22 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
    s.capture.port.onmessage=()=>{};s.source=a.createMediaStreamSource(stream);s.source.connect(s.input);s.input.connect(s.capture);s.capture.connect(a.destination);
    failure='offline';
    const socket=s.socket=new WebSocket(endpoint.replace('https:','wss:')+(s.manual?'?mode=manual':''));
-   socket.onopen=()=>{if(call===s)socket.send(key);key=''};
+   socket.onopen=()=>{
+    if(call===s)socket.send(logging?'v3 '+JSON.stringify({key,resume,save:save.checked,memory:memory.checked}):key);
+    key='';
+   };
    socket.onclose=e=>{if(call===s)hangup(e.reason||'offline')};
    socket.onerror=()=>{if(call===s)hangup('offline')};
    socket.onmessage=({data})=>{
     if(call!==s)return;
     try{
+     if(data.startsWith('history ')){refreshHistory(JSON.parse(data.slice(8)));return}
+     if(data.startsWith('record ')){
+      const c=JSON.parse(data.slice(7));
+      if(history)refreshHistory({...history,calls:[c,...history.calls.filter(x=>x.id!==c.id)].slice(0,20)});
+      return;
+     }
+     if(data==='log-error'){s.logError=true;return}
      if(data==='ready'){
       until=performance.now()+120000;s.ready=true;s.lastSignal=performance.now();scope(s);
       s.capture.port.onmessage=({data})=>{
@@ -1643,15 +1788,22 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
    };
   }catch{if(call===s)hangup(failure)}
  }
- radio.onclick=async()=>{
+ radio.onclick=()=>openLive('');
+ async function openLive(id){
+  resume=id;
+  byId('resumeNote').textContent=id?'Resuming with the last 1,600 characters of this call.':'';
   if(call)return hangup('off');
   if(!panel.hidden){notice('Close the voice note first');return}
   const start=byId('liveStart');
-  start.disabled=true;byId('liveNotice').textContent='Checking Dixie…';confirmLive.showModal();
+  logging=false;byId('logChoices').hidden=true;start.disabled=true;byId('liveNotice').textContent='Checking Dixie…';confirmLive.showModal();
   try{
    const r=await fetch(endpoint,{credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(6000)});
    if(r.status!==204)throw Error();
-   const v2=r.headers.get('X-Dixie-Voice')==='2';
+   if(!confirmLive.open)return;
+   logging=r.headers.get('X-Dixie-Voice')==='3';
+   byId('logChoices').hidden=!logging;
+   if(id&&!logging){byId('liveNotice').textContent='Resume needs the relay update';return}
+   const v2=logging||r.headers.get('X-Dixie-Voice')==='2';
    mode.options[1].disabled=!v2;
    if(!v2)mode.value='auto';
    byId('liveNotice').textContent=v2?'Channel ready · you speak first':'Original voice relay · update pending';start.disabled=false;
@@ -1661,7 +1813,7 @@ render();consumeShare();restoreRelay();if(storageError)notify('Saved data could 
  byId('liveForm').onsubmit=e=>{e.preventDefault();if(!byId('liveStart').disabled)dial()};
  byId('liveBack').onclick=()=>confirmLive.close();
  byId('disconnect').onclick=()=>hangup('off');
- function leave(){hangup('off');confirmLive.close();pin.value=''}
+ function leave(){hangup('off');lockLog();confirmLive.close();pin.value=''}
  window.addEventListener('decklock',leave);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
  window.addEventListener('pagehide',leave);
