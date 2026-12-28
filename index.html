@@ -273,6 +273,81 @@ body::after{display:none}
 @media(max-width:370px){.writer-tool .rig-icon{flex-basis:25px;min-width:20px;height:31px}}
 @media(prefers-reduced-motion:reduce){.phantom-link{animation:none;left:34%;top:7%;opacity:1}}
 </style>
+
+<style id="salvaged-lower-deck">
+/* Only the hardware below the CRT changes. Reuse the original inked chassis
+   as a nine-slice frame, so its cable runs, screws and gouges continue below. */
+.shell{padding-top:0;padding-bottom:12px}
+.lower-rig{
+ position:relative;isolation:isolate;min-width:0;
+ border:solid transparent;border-width:11px 23px 18px;
+ border-image:url('assets/ghost-console.webp') 53 77 55 77 round;
+ padding:3px 8px 8px;
+ background:
+  radial-gradient(ellipse at 0% 5%,#070a07ac,transparent 36%),
+  radial-gradient(ellipse at 100% 65%,#0a0a07b5,transparent 48%),
+  radial-gradient(ellipse at 22% 42%,#76684d45,transparent 21%),
+  radial-gradient(ellipse at 81% 11%,#77604435,transparent 25%),
+  linear-gradient(112deg,transparent 48%,#b3a27a23 49%,#0a0a08a8 50%,transparent 53%) 17px 31px/113px 9px,
+  linear-gradient(33deg,transparent 46%,#0a0b08a3 48%,#a9a17b38 49%,transparent 51%) 33px 65px/89px 14px,
+  url('assets/deck-grain.webp'),
+  linear-gradient(115deg,#413f31,#292d25 29%,#39372b 64%,#242821);
+ background-blend-mode:normal,normal,normal,normal,normal,normal,soft-light,normal;
+ background-clip:padding-box;
+ box-shadow:inset 0 0 0 2px #14150e,inset 0 0 12px 3px #000b,0 3px 5px #000a;
+}
+.lower-rig>.search{margin:0 0 4px;border-width:8px}
+.lower-rig .intro{margin:3px 0 4px;border:1px solid #4c4e3b;background:var(--scan),#08130d;box-shadow:inset 0 0 6px #000}
+.lower-rig .primary-nav{margin:0 0 5px;border-width:7px}
+.lower-rig .primary-nav .navitem{border-color:#736249 #342d1f #302a20 #64573f;border-radius:1px;box-shadow:inset 0 0 0 1px #131c12,inset 0 0 8px #000,0 1px 2px #000}
+.lower-rig .primary-nav .navitem.selected{border-color:#72a96f;box-shadow:inset 0 0 7px #68ff8240,0 0 4px #71ff8840}
+.lower-rig .writer-tools{margin:0 0 4px;gap:7px}
+.lower-rig .writer-tool{border-width:10px;background:var(--scan),radial-gradient(ellipse at 30% 25%,#193e25,#07150f 75%)}
+.lower-rig .writer-tool:nth-child(2){border-image:url('assets/phosphor-oxblood.webp') 34 stretch}
+.lower-rig .writer-tool:hover,.lower-rig .writer-tool:nth-child(2):hover{background:var(--scan),#173f23}
+.lower-rig .layout{gap:10px;margin-top:4px}
+.lower-rig .rail{background:var(--scan),var(--recess);border-width:8px}
+.lower-rig .sectionheader{margin:0 0 5px;padding:5px 7px;background:var(--scan),var(--recess);border:6px solid transparent;border-image:url('assets/phosphor-steel.webp') 34 stretch;box-shadow:inset 0 0 6px #000}
+.lower-rig .sectionheader h3{min-width:0;overflow-wrap:anywhere}
+.lower-rig .entry,.lower-rig .empty{border:8px solid transparent;border-image:url('assets/phosphor-steel.webp') 34 stretch;border-radius:0;background:var(--scan),var(--recess);box-shadow:inset 0 0 12px #000,0 2px 3px #000}
+.lower-rig .empty{padding:24px 10px}
+.lower-rig .empty .btn{border:5px solid transparent;border-image:url('assets/phosphor-oxblood.webp') 34 stretch;background:var(--scan),var(--recess);box-shadow:inset 0 0 5px #000,0 2px 4px #000}
+.lower-rig .empty .btn:hover{background:var(--scan),#164023}
+.lower-rig .foot{margin:4px 0 0;padding:8px 7px;background:var(--scan),#08160d;border:6px solid transparent;border-image:url('assets/phosphor-steel.webp') 34 stretch;box-shadow:inset 0 0 7px #000}
+/* Exposed connector buses: sampled directly from the top/bottom of the
+   original chassis. The small LEDs are purely decorative, not relay states. */
+.deck-bus{position:relative;min-width:0;height:clamp(17px,3.8vw,31px);margin:2px 0 5px;overflow:hidden;border:1px solid #14140e;border-top-color:#665f47;border-bottom-color:#1b1b13;background:#111710 url('assets/ghost-console.webp') center top/100% auto no-repeat;box-shadow:inset 0 2px 3px #000b,inset 0 -2px 2px #000b,0 1px 2px #000;pointer-events:none}
+.deck-bus.bus-return{background-position:center bottom;height:clamp(16px,3.5vw,28px)}
+.deck-bus.bus-footer{background-position:center top;height:clamp(15px,3.4vw,25px);margin:6px 0 0}
+.deck-bus::before{content:"";position:absolute;inset:0;opacity:.24;background:linear-gradient(115deg,#0009,transparent 40%,#0009),url('assets/deck-grain.webp');mix-blend-mode:multiply}
+.bus-lamp{position:absolute;left:var(--x);top:var(--y,50%);width:clamp(6px,1.2vw,10px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #8b7650;background:radial-gradient(circle at 33% 26%,#fffbd9,var(--led,#ff7b35) 34%,#1b1a10 100%);box-shadow:0 0 0 2px #10100c,0 0 6px 2px var(--led,#ff7b35),inset 0 0 2px #fff3;z-index:1}
+.bus-lamp.dark{background:radial-gradient(circle at 40% 30%,#4a4b29,#121710 70%);box-shadow:0 0 0 2px #0a0b08,inset 0 0 3px #000}
+.bus-clip{position:absolute;left:var(--x);top:0;width:clamp(5px,1.4vw,11px);height:100%;transform:rotate(var(--r,-8deg));background:linear-gradient(90deg,#10110c,#948570 23%,#4b4a3a 50%,#716952 77%,#17170e);border:1px solid #27251a;box-shadow:1px 1px 3px #000}
+.bus-clip::before,.bus-clip::after{content:"";position:absolute;left:50%;width:4px;height:4px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(45deg,#171910 40%,#aaa087 47%,#aaa087 55%,#151711 62%);box-shadow:0 0 0 1px #15150d}
+.bus-clip::before{top:2px}.bus-clip::after{bottom:2px}
+/* Keep the ghost luminous and translucent. Its dark eyes stay recognizable
+   while the folds become soft glints inside the phosphor silhouette. */
+.phantom-body{fill:#86ffa8;fill-opacity:.46;stroke:#ddffe6;stroke-width:2.2}
+.phantom-fold-shadow{fill:#b6ffd0;fill-opacity:.22}
+.phantom-fold{stroke:#b9ffd3;stroke-opacity:.53;stroke-width:1.4}
+.phantom-eye{fill:#226d47;fill-opacity:.83}
+@media(max-width:720px){
+ .lower-rig{border-width:8px 11px 12px;padding:2px 3px 5px}
+ .lower-rig>.search{border-width:6px}
+ .lower-rig .primary-nav{border-width:5px}
+ .lower-rig .primary-nav .navitem{padding:7px 2px;font-size:clamp(12px,3.55vw,17px)}
+ .lower-rig .writer-tools{gap:4px}
+ .lower-rig .writer-tool,.lower-rig .writer-tool:nth-child(2){border-width:6px;padding:6px 4px}
+ .lower-rig .rail{border-width:5px;margin:0 0 6px}
+ .lower-rig .sectionheader{border-width:5px;padding:4px}
+ .lower-rig .entry,.lower-rig .empty{border-width:6px}
+ .lower-rig .foot{border-width:5px}
+ .lower-rig .writer-tool strong{font-size:clamp(12px,3.65vw,17px)}
+ .lower-rig .writer-tool .rig-icon{flex-basis:24px;min-width:20px;height:30px}
+ .lower-rig .writer-tool .subtle{font-size:clamp(9px,2.6vw,12px)}
+}
+@media(max-width:360px){.lower-rig{border-left-width:8px;border-right-width:8px;padding-inline:2px}.lower-rig .writer-tool .rig-icon{flex-basis:19px;min-width:18px}.lower-rig .writer-tool{gap:3px}}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -309,18 +384,22 @@ body::after{display:none}
 </div>
 <div class="ping-plate"><button type="button" id="pingDeck" aria-label="Open and check Ghost Deck transmissions" title="Ping Dixie relay"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 10l-8 19h16L16 10zm-4 10h8m-10 6h12M11 3a9 9 0 0 0 0 14M21 3a9 9 0 0 1 0 14M6 1a14 14 0 0 0 0 19M26 1a14 14 0 0 1 0 19"/><circle cx="16" cy="8" r="2"/></svg><span>PING</span></button></div><span class="console-lamp lamp-red" aria-hidden="true"></span><span class="console-lamp lamp-green" aria-hidden="true"></span><span class="console-lamp lamp-amber" aria-hidden="true"></span>
 </section>
-<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search saved items" placeholder="Search saved items…"></label>
 </header>
-<main class="shell">
+<main class="shell"><div class="lower-rig">
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search saved items" placeholder="Search saved items…"></label>
+<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:13%;--r:-9deg"></span><span class="bus-clip" style="--x:53%;--r:7deg"></span><span class="bus-clip" style="--x:93%;--r:-5deg"></span><span class="bus-lamp" style="--x:76%;--y:40%;--led:#ff613a"></span><span class="bus-lamp dark" style="--x:79.2%;--y:56%;--led:#a2ff8d"></span><span class="bus-lamp" style="--x:84.8%;--y:39%;--led:#ffc66b"></span></div>
 <div class="intro"><p id="summary">0 saved items</p></div>
 <nav class="primary-nav" id="primaryNav" aria-label="Workspace views"></nav>
+<div class="deck-bus bus-return" aria-hidden="true"><span class="bus-clip" style="--x:27%;--r:9deg"></span><span class="bus-clip" style="--x:64%;--r:-10deg"></span><span class="bus-lamp" style="--x:9%;--y:44%;--led:#77ff9a"></span><span class="bus-lamp dark" style="--x:12%;--y:65%;--led:#ed944d"></span><span class="bus-lamp" style="--x:16%;--y:40%;--led:#ffb752"></span><span class="bus-lamp" style="--x:87%;--y:52%;--led:#ff563d"></span></div>
 <div class="writer-tools" aria-label="Writing tools">
 <a class="writer-tool" href="https://eddiewickline-maker.github.io/scriptorium/" target="_blank" rel="noopener"><span class="roomicon quill rig-icon rig-icon-typewriter" aria-hidden="true">✒</span><span><strong>Scriptorium</strong><span class="subtle">Manuscript editor</span></span></a>
 <button class="writer-tool" id="openNotebook" type="button"><span class="roomicon journal rig-icon rig-icon-journal" aria-hidden="true">▤</span><span><strong>Notebook</strong><span class="subtle" id="notebookCount">Story &amp; chapter ideas</span></span></button>
 </div>
+<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:9%;--r:5deg"></span><span class="bus-clip" style="--x:68%;--r:-8deg"></span><span class="bus-lamp" style="--x:39%;--y:47%;--led:#ff7044"></span><span class="bus-lamp dark" style="--x:44%;--y:61%;--led:#c6ffa0"></span><span class="bus-lamp" style="--x:92%;--y:43%;--led:#78ff8b"></span></div>
 <div class="layout"><nav class="rail" id="nav" aria-label="Your spaces"></nav><div class="main" id="content"></div></div>
 <footer class="foot">Saved on this device. <button id="backupQuick">Export a backup</button></footer>
-</main>
+<div class="deck-bus bus-footer" aria-hidden="true"><span class="bus-clip" style="--x:35%;--r:-8deg"></span><span class="bus-clip" style="--x:73%;--r:10deg"></span><span class="bus-lamp" style="--x:19%;--y:47%;--led:#f7b852"></span><span class="bus-lamp" style="--x:84%;--y:51%;--led:#8aff91"></span></div>
+</div></main>
 <div class="status" id="status" hidden role="status"></div>
 <dialog id="itemDialog"><form id="itemForm"><h2 id="itemHeading">Save an item</h2><label for="kind">Type</label><select id="kind"><option value="chat">ChatGPT conversation</option><option value="project">ChatGPT project</option><option value="link">Website / resource</option><option value="note">Note</option></select><label for="titleField">Title</label><input id="titleField" required maxlength="150" placeholder="Give it a name"><div id="urlGroup"><label for="urlField">URL</label><input id="urlField" type="url" placeholder="https://chatgpt.com/c/…"><p class="hint" id="urlHint">Copy the address from your own conversation or project. No public Share link is needed.</p></div><label for="roomField">Space</label><select id="roomField"></select><label for="tagsField">Tags</label><input id="tagsField" maxlength="300" placeholder="research, chapter, ideas"><label for="noteField">Notes</label><div class="note-toolbar" id="noteToolbar" hidden role="toolbar" aria-label="Note formatting"><button type="button" class="btn secondary" id="formatItalic" title="Italic" aria-label="Italic">I</button><button type="button" class="btn secondary" id="formatBold" title="Bold" aria-label="Bold">B</button><button type="button" class="btn secondary" id="formatHeading" title="Heading" aria-label="Heading">H</button><button type="button" class="btn secondary" id="formatBullet" aria-label="Bullet list">• List</button><button type="button" class="btn secondary" id="togglePreview" aria-pressed="false">Preview</button></div><textarea id="noteField" maxlength="12000" placeholder="Anything you want to remember"></textarea><div class="note-preview" id="notePreview" hidden aria-label="Formatted note preview"></div><div id="noteTransfer" hidden><button type="button" class="btn secondary" id="copyMarkdown">Copy Markdown</button><button type="button" class="btn secondary" id="downloadMarkdown">Download .md</button></div><p class="hint" id="noteHint" hidden>Select words, then tap a formatting button. Copy Markdown into ChatGPT or paste/import into Scriptorium. Save before closing.</p><p id="itemError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save item</button></div></form></dialog>
 <dialog id="roomDialog"><form id="roomForm"><h2 id="roomHeading">New space</h2><label for="roomName">Name</label><input id="roomName" maxlength="60" required placeholder="e.g. Reading"><label for="roomIcon">Symbol</label><select id="roomIcon"><option>📚</option><option>✒️</option><option>⚙️</option><option>✦</option><option>🏠</option><option>🔖</option><option>🗂️</option><option>🌿</option><option>🎨</option><option>🛠️</option><option>🎮</option><option>✝️</option></select><p id="roomError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn danger" id="deleteRoom" hidden>Delete space</button><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit">Save space</button></div></form></dialog>
