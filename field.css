@@ -1,0 +1,67 @@
+:root{
+  --bus: url('assets/field-bus.webp');
+  --cap: url('assets/field-cap.webp');
+  --console: url('assets/field-console.webp');
+  --glass: url('assets/field-glass.webp');
+  --key: url('assets/field-key.webp');
+  --latch: url('assets/field-latch.webp');
+  --loom: url('assets/field-loom.webp');
+  --patch: url('assets/field-patch.webp');
+  --red: url('assets/field-red.webp');
+  --sides: url('assets/field-sides.webp');
+}
+/* Field case. Only the rims of the source plates are painted.
+   All CRT contents, click targets and relay indicators remain live. */
+.deck-header,.shell{border:0;padding:0;background:#15150f;box-shadow:none}
+.deck-header::before,.shell::after{content:"";display:block;aspect-ratio:793/116;background:var(--cap) center/100% 100%}
+.shell::after{background-image:var(--latch)}
+.deck-header .head{margin:0 3%;padding:0 1%;border-width:4px;border-image:var(--key) 12 stretch;border-radius:10px}
+.head :is(.btn,.header-link,#add,#credits){border-radius:7px;border:4px solid transparent;border-image:var(--key) 12 stretch}
+.deck-header .console-machine{margin:0;filter:none;aspect-ratio:793/665;background:#041209}
+.console-machine .console-art,.console-machine::before,.ping-plate::before,.ping-plate::after{display:none}
+.deck-header .console-machine::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-image:var(--console) 66 92 194 92 / 9.925% 11.60% 29.17% 11.60% stretch}
+.console-machine .phantom-screen{inset:9.2% 11.2% 28.7%;border-radius:8% / 12%;padding:1.9% 3% 1%;box-shadow:inset 0 0 12px #000,inset 0 2px 3px #62ff8f70}
+.console-machine .ping-plate{inset:75% auto auto 31.5%;width:14.5%;height:17%;background:none;border:0;box-shadow:none}
+#pingDeck,#pingDeck:hover,#pingDeck:focus-visible{width:100%;height:100%;border:none;background:none;box-shadow:none;color:transparent;text-shadow:none;transition:box-shadow .3s}
+#pingDeck>*{opacity:0}
+#pingDeck:focus-visible{outline:2px solid #afffb8}
+#pingDeck:active,.pinging #pingDeck{background:#49ff8929;box-shadow:inset 0 0 10px #77ffa2,0 0 10px #47ff785c}
+.console-machine .console-lamp{top:83.45%;z-index:3;width:4.55%;transform:translate(-50%,-50%)!important}
+.console-machine .lamp-red{left:52.3%}
+.console-machine .lamp-green{left:57.95%}
+.console-machine .lamp-amber{left:63.1%}
+.shell .lower-rig{border:solid transparent;border-width:0 min(5.2vw,45px) 0 min(4.7vw,41px);border-image:var(--sides) 0 41 0 37 stretch;padding:0;background:#12130e;box-shadow:none}
+.lower-rig .primary-nav{padding:0;border:0;background:none;margin:3px 0;gap:3px}
+.lower-rig .primary-nav .navitem,.lower-rig .primary-nav .navitem.selected,.lower-rig .writer-tool,.lower-rig .writer-tool:nth-child(2),.lower-rig .intro,.lower-rig .sectionheader,.lower-rig .foot,.lower-rig .empty .btn{
+ border:clamp(6px,1.75vw,12px) solid transparent;border-image:var(--key) 13 15 stretch;border-radius:13px;background-clip:padding-box;min-height:44px}
+.lower-rig .writer-tool:nth-child(2),.lower-rig .empty .btn{border-image:var(--red) 17 19 stretch}
+.lower-rig .intro{min-height:32px;margin:0}
+.lower-rig .primary-nav .navitem{padding-inline:1px}
+.lower-rig>.search,.lower-rig .rail,.lower-rig .entry,.lower-rig .empty{
+ border:clamp(10px,2.9vw,22px) solid transparent;border-image:var(--glass) 27 25 24 25 stretch;
+ border-radius:clamp(23px,6vw,42px);box-shadow:inset 0 0 13px #000,inset 0 2px 3px #44ff8655;background-clip:padding-box}
+.lower-rig>.search{margin:0;border-block-width:8px}
+.lower-rig .rail{padding:5px}
+.lower-rig .deck-bus{background:var(--loom) center/100% 100%;border:0;box-shadow:none;margin:0;height:clamp(19px,4.8vw,35px)}
+.lower-rig>.search+.deck-bus{background-image:var(--bus)}
+.lower-rig>.writer-tools+.deck-bus{background-image:var(--patch);height:clamp(26px,7vw,52px)}
+.lower-rig .bus-clip{display:none}
+.lower-rig .writer-tools,.lower-rig .layout{margin:0}
+.lower-rig .writer-tool{padding-inline:4px}
+@media(max-width:380px){
+ .lower-rig .writer-tool{gap:2px;padding-inline:2px}
+ .lower-rig .writer-tool strong{font-size:11px}
+ .lower-rig .primary-nav .navitem{font-size:11px}
+ .console-machine .phantom-screen{font-size:10px}
+ .deck-header .head{margin-inline:0;gap:3px}
+}
+/* Seat the animated lenses on their physical sockets. */
+.shell .lower-rig{border-image-slice:0 72 0 37;border-right-width:min(7.6vw,66px)}
+.lower-rig>.search+.deck-bus .bus-lamp:not(.mini){top:52%;width:3.2%}
+.search+.deck-bus .bus-lamp:nth-child(4){left:75.2%}
+.search+.deck-bus .bus-lamp:nth-child(5){left:79.8%}
+.search+.deck-bus .bus-lamp:nth-child(6){left:84.6%}
+.lower-rig>.writer-tools+.deck-bus .bus-lamp:nth-child(3){left:41.8%;top:43%;width:3.2%}
+.lower-rig>.writer-tools+.deck-bus .bus-lamp:nth-child(5){left:96.2%;top:42%;width:3.2%}
+.lower-rig .bus-return .bus-lamp:nth-child(6),.lower-rig .bus-footer .bus-lamp:nth-child(4){left:88%;top:49%}
+@media(forced-colors:active){#pingDeck>*{opacity:1}#pingDeck{color:ButtonText}}
