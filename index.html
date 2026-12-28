@@ -348,6 +348,47 @@ body::after{display:none}
 }
 @media(max-width:360px){.lower-rig{border-left-width:8px;border-right-width:8px;padding-inline:2px}.lower-rig .writer-tool .rig-icon{flex-basis:19px;min-width:18px}.lower-rig .writer-tool{gap:3px}}
 </style>
+
+<style id="deck-live-circuitry">
+/* Decorative circuits only: the three actual relay lamps and their status
+   selectors are deliberately left alone. A lit lens stays physically fixed. */
+.deck-bus .bus-lamp{
+ background:radial-gradient(circle at 34% 28%,#655840,#363323 36%,#10130e 80%);
+ box-shadow:0 0 0 2px #0b0d09,inset 0 0 3px #080b07;
+ overflow:visible;
+}
+.deck-bus .bus-lamp::after{
+ content:"";position:absolute;inset:-1px;border-radius:inherit;opacity:.84;
+ background:radial-gradient(circle at 36% 30%,#fffedf 0%,var(--led) 34%,color-mix(in srgb,var(--led),#0a100b 64%) 76%,#191b12 100%);
+ box-shadow:0 0 5px 1px var(--led),0 0 11px 2px color-mix(in srgb,var(--led),transparent 54%),inset 0 0 1px #fff8;
+ animation:bus-idle-signal var(--cycle,13s) var(--phase,-3s) linear infinite;
+}
+.deck-bus .bus-lamp.dark::after{opacity:0;animation:bus-idle-standby var(--cycle,19s) var(--phase,-6s) linear infinite}
+.deck-bus .bus-lamp.mini{width:clamp(4px,.85vw,7px);border-color:#6e7764}
+.deck-bus .bus-lamp.mini::after{inset:0}
+.deck-bus .bus-lamp.steady::after{animation:bus-idle-steady var(--cycle,16s) var(--phase,-4s) ease-in-out infinite}
+@keyframes bus-idle-signal{0%,100%{opacity:.72}14%,24%{opacity:.73}28%,32%{opacity:.17}36%,59%{opacity:.88}69%,90%{opacity:.56}}
+@keyframes bus-idle-standby{0%,100%{opacity:0}17%,21%{opacity:0}25%,33%{opacity:.92}37%,66%{opacity:0}70%,74%{opacity:.64}79%,99%{opacity:0}}
+@keyframes bus-idle-steady{0%,100%{opacity:.59}43%,61%{opacity:1}80%{opacity:.78}}
+/* The full-width signal rises and decays across the physical board in a
+   staggered sequence. Never signal that the actual relay is online. */
+.deck-activity .deck-bus .bus-lamp::after,
+.deck-activity .deck-bus .bus-lamp.dark::after,
+.deck-activity .deck-bus .bus-lamp.steady::after{
+ animation:bus-command 1.35s var(--wake,0ms) ease-out both;
+}
+@keyframes bus-command{0%{opacity:.1}12%{opacity:.42}23%,57%{opacity:1}74%{opacity:.78}100%{opacity:.48}}
+.phantom-static{transition:opacity .32s ease-out}
+.deck-activity .phantom-static{opacity:.56}
+.deck-activity .phantom-link{filter:drop-shadow(0 0 2px #d1ffdf) drop-shadow(0 0 7px #43ff9b) drop-shadow(0 0 15px #0bff8499)}
+.phantom-link{transition:filter .22s ease-out}
+@media(prefers-reduced-motion:reduce){
+ .deck-bus .bus-lamp::after,.deck-bus .bus-lamp.steady::after,.deck-activity .deck-bus .bus-lamp::after{animation:none;opacity:.78}
+ .deck-bus .bus-lamp.dark::after,.deck-activity .deck-bus .bus-lamp.dark::after{animation:none;opacity:0}
+ .deck-activity .phantom-static{opacity:.4}
+ .deck-activity .phantom-link{filter:drop-shadow(0 0 1px #b9ffce) drop-shadow(0 0 5px #4bff97) drop-shadow(0 0 12px #0bff8499)}
+}
+</style>
 </head>
 <body>
 <header class="deck-header">
@@ -387,18 +428,18 @@ body::after{display:none}
 </header>
 <main class="shell"><div class="lower-rig">
 <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Search saved items" placeholder="Search saved items…"></label>
-<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:13%;--r:-9deg"></span><span class="bus-clip" style="--x:53%;--r:7deg"></span><span class="bus-clip" style="--x:93%;--r:-5deg"></span><span class="bus-lamp" style="--x:76%;--y:40%;--led:#ff613a"></span><span class="bus-lamp dark" style="--x:79.2%;--y:56%;--led:#a2ff8d"></span><span class="bus-lamp" style="--x:84.8%;--y:39%;--led:#ffc66b"></span></div>
+<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:13%;--r:-9deg"></span><span class="bus-clip" style="--x:53%;--r:7deg"></span><span class="bus-clip" style="--x:93%;--r:-5deg"></span><span class="bus-lamp" style="--x:76%;--y:40%;--led:#ff613a;--cycle:17s;--phase:-2s;--wake:240ms"></span><span class="bus-lamp dark" style="--x:79.2%;--y:56%;--led:#a2ff8d;--cycle:23s;--phase:-6s;--wake:20ms"></span><span class="bus-lamp" style="--x:84.8%;--y:39%;--led:#ffc66b;--cycle:12s;--phase:-10s;--wake:420ms"></span><span class="bus-lamp mini dark" style="--x:67%;--y:32%;--led:#7affdb;--cycle:21s;--phase:-4s;--wake:120ms"></span><span class="bus-lamp mini dark" style="--x:69%;--y:65%;--led:#70eaff;--cycle:27s;--phase:-13s;--wake:220ms"></span></div>
 <div class="intro"><p id="summary">0 saved items</p></div>
 <nav class="primary-nav" id="primaryNav" aria-label="Workspace views"></nav>
-<div class="deck-bus bus-return" aria-hidden="true"><span class="bus-clip" style="--x:27%;--r:9deg"></span><span class="bus-clip" style="--x:64%;--r:-10deg"></span><span class="bus-lamp" style="--x:9%;--y:44%;--led:#77ff9a"></span><span class="bus-lamp dark" style="--x:12%;--y:65%;--led:#ed944d"></span><span class="bus-lamp" style="--x:16%;--y:40%;--led:#ffb752"></span><span class="bus-lamp" style="--x:87%;--y:52%;--led:#ff563d"></span></div>
+<div class="deck-bus bus-return" aria-hidden="true"><span class="bus-clip" style="--x:27%;--r:9deg"></span><span class="bus-clip" style="--x:64%;--r:-10deg"></span><span class="bus-lamp steady" style="--x:9%;--y:44%;--led:#77ff9a;--cycle:19s;--phase:-12s;--wake:50ms"></span><span class="bus-lamp dark" style="--x:12%;--y:65%;--led:#ed944d;--cycle:26s;--phase:-9s;--wake:530ms"></span><span class="bus-lamp" style="--x:16%;--y:40%;--led:#ffb752;--cycle:16s;--phase:-4s;--wake:670ms"></span><span class="bus-lamp" style="--x:87%;--y:52%;--led:#ff563d;--cycle:21s;--phase:-14s;--wake:840ms"></span><span class="bus-lamp mini dark" style="--x:72%;--y:42%;--led:#7affd8;--cycle:16s;--phase:-9s;--wake:390ms"></span><span class="bus-lamp mini dark" style="--x:74%;--y:62%;--led:#51e8ff;--cycle:31s;--phase:-2s;--wake:530ms"></span></div>
 <div class="writer-tools" aria-label="Writing tools">
 <a class="writer-tool" href="https://eddiewickline-maker.github.io/scriptorium/" target="_blank" rel="noopener"><span class="roomicon quill rig-icon rig-icon-typewriter" aria-hidden="true">✒</span><span><strong>Scriptorium</strong><span class="subtle">Manuscript editor</span></span></a>
 <button class="writer-tool" id="openNotebook" type="button"><span class="roomicon journal rig-icon rig-icon-journal" aria-hidden="true">▤</span><span><strong>Notebook</strong><span class="subtle" id="notebookCount">Story &amp; chapter ideas</span></span></button>
 </div>
-<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:9%;--r:5deg"></span><span class="bus-clip" style="--x:68%;--r:-8deg"></span><span class="bus-lamp" style="--x:39%;--y:47%;--led:#ff7044"></span><span class="bus-lamp dark" style="--x:44%;--y:61%;--led:#c6ffa0"></span><span class="bus-lamp" style="--x:92%;--y:43%;--led:#78ff8b"></span></div>
+<div class="deck-bus bus-out" aria-hidden="true"><span class="bus-clip" style="--x:9%;--r:5deg"></span><span class="bus-clip" style="--x:68%;--r:-8deg"></span><span class="bus-lamp" style="--x:39%;--y:47%;--led:#ff7044;--cycle:13s;--phase:-8s;--wake:340ms"></span><span class="bus-lamp dark" style="--x:44%;--y:61%;--led:#c6ffa0;--cycle:29s;--phase:-18s;--wake:100ms"></span><span class="bus-lamp steady" style="--x:92%;--y:43%;--led:#78ff8b;--cycle:15s;--phase:-13s;--wake:25ms"></span><span class="bus-lamp mini dark" style="--x:47%;--y:31%;--led:#7fff9b;--cycle:14s;--phase:-6s;--wake:160ms"></span><span class="bus-lamp mini dark" style="--x:49%;--y:64%;--led:#55dfff;--cycle:23s;--phase:-15s;--wake:300ms"></span></div>
 <div class="layout"><nav class="rail" id="nav" aria-label="Your spaces"></nav><div class="main" id="content"></div></div>
 <footer class="foot">Saved on this device. <button id="backupQuick">Export a backup</button></footer>
-<div class="deck-bus bus-footer" aria-hidden="true"><span class="bus-clip" style="--x:35%;--r:-8deg"></span><span class="bus-clip" style="--x:73%;--r:10deg"></span><span class="bus-lamp" style="--x:19%;--y:47%;--led:#f7b852"></span><span class="bus-lamp" style="--x:84%;--y:51%;--led:#8aff91"></span></div>
+<div class="deck-bus bus-footer" aria-hidden="true"><span class="bus-clip" style="--x:35%;--r:-8deg"></span><span class="bus-clip" style="--x:73%;--r:10deg"></span><span class="bus-lamp" style="--x:19%;--y:47%;--led:#f7b852;--cycle:24s;--phase:-5s;--wake:850ms"></span><span class="bus-lamp steady" style="--x:84%;--y:51%;--led:#8aff91;--cycle:18s;--phase:-11s;--wake:150ms"></span><span class="bus-lamp mini dark" style="--x:89%;--y:48%;--led:#53deff;--cycle:24s;--phase:-7s;--wake:720ms"></span></div>
 </div></main>
 <div class="status" id="status" hidden role="status"></div>
 <dialog id="itemDialog"><form id="itemForm"><h2 id="itemHeading">Save an item</h2><label for="kind">Type</label><select id="kind"><option value="chat">ChatGPT conversation</option><option value="project">ChatGPT project</option><option value="link">Website / resource</option><option value="note">Note</option></select><label for="titleField">Title</label><input id="titleField" required maxlength="150" placeholder="Give it a name"><div id="urlGroup"><label for="urlField">URL</label><input id="urlField" type="url" placeholder="https://chatgpt.com/c/…"><p class="hint" id="urlHint">Copy the address from your own conversation or project. No public Share link is needed.</p></div><label for="roomField">Space</label><select id="roomField"></select><label for="tagsField">Tags</label><input id="tagsField" maxlength="300" placeholder="research, chapter, ideas"><label for="noteField">Notes</label><div class="note-toolbar" id="noteToolbar" hidden role="toolbar" aria-label="Note formatting"><button type="button" class="btn secondary" id="formatItalic" title="Italic" aria-label="Italic">I</button><button type="button" class="btn secondary" id="formatBold" title="Bold" aria-label="Bold">B</button><button type="button" class="btn secondary" id="formatHeading" title="Heading" aria-label="Heading">H</button><button type="button" class="btn secondary" id="formatBullet" aria-label="Bullet list">• List</button><button type="button" class="btn secondary" id="togglePreview" aria-pressed="false">Preview</button></div><textarea id="noteField" maxlength="12000" placeholder="Anything you want to remember"></textarea><div class="note-preview" id="notePreview" hidden aria-label="Formatted note preview"></div><div id="noteTransfer" hidden><button type="button" class="btn secondary" id="copyMarkdown">Copy Markdown</button><button type="button" class="btn secondary" id="downloadMarkdown">Download .md</button></div><p class="hint" id="noteHint" hidden>Select words, then tap a formatting button. Copy Markdown into ChatGPT or paste/import into Scriptorium. Save before closing.</p><p id="itemError" class="error" role="alert"></p><div class="formactions"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" type="submit" id="itemSave">Save item</button></div></form></dialog>
@@ -673,6 +714,24 @@ setInterval(()=>{if(relayKey&&document.visibilityState==='visible')pingRelay()},
 
 renderTerminal();
 render();if(storageError)notify('Saved data could not be read. Back up existing browser data before making changes.');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+
+<script>
+/* A visual response to physical controls, with no changes to app data,
+   relay networking, click behavior, or stored preferences. */
+(() => {
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ let activityTimer;
+ const stop = () => { clearTimeout(activityTimer); document.body.classList.remove('deck-activity'); };
+ document.addEventListener('click', event => {
+  if (reduced.matches || !event.target.closest?.('.deck-header button,.deck-header a,.lower-rig button,.lower-rig a,.lower-rig input')) return;
+  if (document.body.classList.contains('deck-activity')) return;
+  document.body.classList.add('deck-activity');
+  clearTimeout(activityTimer);
+  activityTimer = setTimeout(stop, 2300);
+ }, {capture:true, passive:true});
+ reduced.addEventListener?.('change', () => { if (reduced.matches) stop(); });
+})();
 </script>
 </body></html>
 
